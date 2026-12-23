@@ -59,15 +59,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Open menu'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Settings'));
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(find.byKey(const Key('dark-mode')));
+    expect(find.text('Settings'), findsNothing);
     await tester.tap(find.byKey(const Key('dark-mode')));
     await tester.pumpAndSettle();
 
-    final context = tester.element(find.text('Appearance & Behavior'));
+    final context = tester.element(find.text('Company Holidays'));
     expect(Theme.of(context).brightness, Brightness.dark);
   });
 
@@ -229,7 +225,10 @@ void main() {
     await tester.pumpWidget(AppScope(model: model, child: const ConnectsApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back, Sai Prasad'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Good (morning|afternoon|evening), Sai$')),
+      findsOneWidget,
+    );
     expect(find.text('My ASE Leads'), findsOneWidget);
     expect(find.text('Leave Statistics'), findsOneWidget);
     expect(find.text('Quick Settings'), findsNothing);
@@ -267,28 +266,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: find.byType(Drawer), matching: find.text('Settings')),
-      findsOneWidget,
+      findsNothing,
     );
-    await tester.tap(
-      find.descendant(of: find.byType(Drawer), matching: find.text('Settings')),
-    );
-    await tester.pumpAndSettle();
     expect(find.text('Dark Mode'), findsOneWidget);
-    expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('Compact View'), findsOneWidget);
-    expect(find.text('Auto Refresh'), findsOneWidget);
+    expect(find.text('Compact View'), findsNothing);
+    expect(find.text('Auto Refresh'), findsNothing);
 
-    await tester.tap(find.byTooltip('Open menu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Calls').hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.text('Mine'), findsOneWidget);
     expect(find.text('Other person'), findsNothing);
     expect(find.byTooltip('Add call'), findsOneWidget);
     expect(find.byTooltip('Import calls'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to lead'), findsNothing);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
 
     await tester.tap(find.byTooltip('Add call'));
     await tester.pumpAndSettle();
@@ -297,6 +291,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit call'), findsOneWidget);
@@ -310,9 +305,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byTooltip('Add lead'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to task'), findsNothing);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
     expect(find.text('Sai Lead'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Add lead'));
@@ -352,11 +349,7 @@ void main() {
         'groupCalls': {
           'count': 1511,
           'results': [
-            {
-              'id': 12,
-              'name': 'Ravi Site Visit',
-              'call_status': 'pending',
-            },
+            {'id': 12, 'name': 'Ravi Site Visit', 'call_status': 'pending'},
           ],
         },
         'groupLeads': {
@@ -379,11 +372,7 @@ void main() {
         'projects': {
           'count': 17,
           'results': [
-            {
-              'id': 4,
-              'name': 'Harbour Residency',
-              'status': 'completed',
-            },
+            {'id': 4, 'name': 'Harbour Residency', 'status': 'completed'},
           ],
         },
         'leaves': {
@@ -422,15 +411,6 @@ void main() {
     expect(model.roleLabel, 'Manager · Eswari Group');
 
     await tester.scrollUntilVisible(
-      find.text('No team members found.'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Hot'), findsOneWidget);
-    expect(find.text('Family Visit'), findsOneWidget);
-    expect(find.text('No team members found.'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
       find.text('Team Calendar'),
       400,
       scrollable: find.byType(Scrollable).first,
@@ -440,21 +420,37 @@ void main() {
     expect(find.text('Team Calendar'), findsOneWidget);
     expect(find.text('Select a date'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('No employees are assigned to your team.'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Hot'), findsOneWidget);
+    expect(find.text('Family Visit'), findsOneWidget);
+    expect(
+      find.text('No employees are assigned to your team.'),
+      findsOneWidget,
+    );
+
     await tester.tap(find.text('Calls'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ravi Site Visit'), findsOneWidget);
     expect(find.text('Showing 1 of 1511'), findsOneWidget);
     expect(find.byTooltip('Add call'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Delete'), findsNothing);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to lead'), findsOneWidget);
+    await closeActions(tester);
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit call'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Convert to lead'));
     await tester.pumpAndSettle();
     expect(find.text('Convert to lead'), findsWidgets);
@@ -483,9 +479,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Meadows Enquiry'), findsOneWidget);
     expect(find.byTooltip('Add lead'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
-    expect(find.byTooltip('Convert to task'), findsNothing);
+    expect(find.byTooltip('Convert to task'), findsOneWidget);
+    await closeActions(tester);
+
+    await openActions(tester);
+    await tester.tap(find.byTooltip('Convert to task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Convert to task'), findsWidgets);
+    expect(find.text('Title'), findsOneWidget);
+    expect(find.text('Assigned to'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Add lead'));
     await tester.pumpAndSettle();
@@ -497,6 +504,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit lead'), findsOneWidget);
@@ -514,8 +522,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Family visit follow-up'), findsOneWidget);
     expect(find.byTooltip('Add task'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
 
     await tester.tap(find.byTooltip('Add task'));
     await tester.pumpAndSettle();
@@ -524,6 +534,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit task'), findsOneWidget);
@@ -541,8 +552,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Harbour Residency'), findsOneWidget);
     expect(find.byTooltip('Add project'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
 
     await tester.tap(find.byTooltip('Add project'));
     await tester.pumpAndSettle();
@@ -556,6 +569,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit project'), findsOneWidget);
@@ -630,10 +644,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Site enquiry'), findsOneWidget);
     expect(find.byTooltip('Add call'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to lead'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Convert to lead'));
     await tester.pumpAndSettle();
     expect(find.text('Convert to lead'), findsWidgets);
@@ -649,10 +666,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Plot enquiry'), findsOneWidget);
     expect(find.byTooltip('Add lead'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to task'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
 
+    await openActions(tester);
     await tester.tap(find.byTooltip('Convert to task'));
     await tester.pumpAndSettle();
     expect(find.text('Convert to task'), findsWidgets);
@@ -708,7 +728,10 @@ void main() {
     await tester.pumpWidget(AppScope(model: model, child: const ConnectsApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back, Lata Rao'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Good (morning|afternoon|evening), Lata$')),
+      findsOneWidget,
+    );
     expect(find.text('My Loans'), findsOneWidget);
     expect(find.text('Lata loan'), findsNothing);
 
@@ -724,8 +747,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lata call'), findsOneWidget);
     expect(find.byTooltip('Add call'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to lead'), findsNothing);
+    await closeActions(tester);
 
     await tester.tap(find.byTooltip('Open menu'));
     await tester.pumpAndSettle();
@@ -874,8 +899,10 @@ void main() {
     expect(find.text('Family function'), findsOneWidget);
     expect(find.text('Other Person'), findsNothing);
     expect(find.byTooltip('Apply leave'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsNothing);
+    await closeActions(tester);
     expect(find.byTooltip('Approve'), findsNothing);
     expect(find.byTooltip('Reject'), findsNothing);
 
@@ -885,4 +912,19 @@ void main() {
     expect(find.text('Employee'), findsNothing);
     expect(find.text('Status'), findsNothing);
   });
+}
+
+/// Opens the “⋯” menu on the first card so its actions can be found by tooltip.
+Future<void> openActions(WidgetTester tester) async {
+  final menu = find.byTooltip('More actions').first;
+  await tester.ensureVisible(menu);
+  await tester.pumpAndSettle();
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
+}
+
+/// Closes an open “⋯” menu without choosing anything.
+Future<void> closeActions(WidgetTester tester) async {
+  await tester.tapAt(const Offset(4, 4));
+  await tester.pumpAndSettle();
 }

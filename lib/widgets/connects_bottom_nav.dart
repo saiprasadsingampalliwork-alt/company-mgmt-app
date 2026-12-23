@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/models.dart';
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
 /// Daily staff destinations. The drawer keeps the occasional screens.
 class ConnectsBottomNav extends StatelessWidget {
@@ -51,36 +52,41 @@ class ConnectsBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ConnectsNavBar(
+      tabs: [
+        for (final item in items)
+          ConnectsNavTab(
+            label: item.label,
+            icon: selected == item.section ? item.selectedIcon : item.icon,
+            selected: selected == item.section,
+            onTap: () => onSelect(item.section),
+          ),
+      ],
+    );
+  }
+}
+
+/// The bottom bar frame: white, a hairline on top, equal-width tabs.
+class ConnectsNavBar extends StatelessWidget {
+  const ConnectsNavBar({super.key, required this.tabs});
+
+  final List<Widget> tabs;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.colors;
-    final light = Theme.of(context).brightness == Brightness.light;
     return Material(
       color: colors.surface,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: colors.border.withValues(alpha: light ? 0.8 : 1),
-            ),
-          ),
+          border: Border(top: BorderSide(color: colors.border)),
         ),
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: 60,
+            height: 64,
             child: Row(
-              children: [
-                for (final item in items)
-                  Expanded(
-                    child: _NavTab(
-                      label: item.label,
-                      icon: selected == item.section
-                          ? item.selectedIcon
-                          : item.icon,
-                      selected: selected == item.section,
-                      onTap: () => onSelect(item.section),
-                    ),
-                  ),
-              ],
+              children: [for (final tab in tabs) Expanded(child: tab)],
             ),
           ),
         ),
@@ -89,8 +95,9 @@ class ConnectsBottomNav extends StatelessWidget {
   }
 }
 
-class _NavTab extends StatelessWidget {
-  const _NavTab({
+class ConnectsNavTab extends StatelessWidget {
+  const ConnectsNavTab({
+    super.key,
     required this.label,
     required this.icon,
     required this.selected,
@@ -108,36 +115,33 @@ class _NavTab extends StatelessWidget {
     final color = selected ? colors.primary : colors.textMuted;
     return InkWell(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: selected
-                    ? colors.soften(colors.primary, 0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Icon(icon, size: 20, color: color),
-              ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: BoxDecoration(
+              color: selected
+                  ? colors.soften(colors.primary, 0.1)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(99),
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: color,
-              ),
+            child: ConnectsIcon(icon, size: 24, color: color),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? colors.textPrimary : colors.textMuted,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

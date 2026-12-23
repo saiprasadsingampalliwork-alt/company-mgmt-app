@@ -18,7 +18,6 @@ import 'admin_capital_tools.dart';
 import 'admin_live_screen.dart';
 import 'reference_pending_screen.dart';
 import 'reports_screen.dart';
-import 'settings_screen.dart';
 import 'shell_screen.dart';
 import 'tasks_screen.dart';
 
@@ -62,8 +61,7 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
 
   Widget _page(AdminDestination destination, bool live) {
     if (destination.id == 'capital-tools') return const AdminCapitalTools();
-    const localPages = {'settings'};
-    if (live && !localPages.contains(destination.id)) {
+    if (live) {
       return AdminLivePage(destinationId: destination.id);
     }
     final section = destination.section;
@@ -87,7 +85,6 @@ class _AdminShellScreenState extends State<AdminShellScreen> {
       AppSection.analytics => const AnalyticsScreen(),
       AppSection.activity => const ActivityScreen(),
       AppSection.reports => const ReportsScreen(),
-      AppSection.settings => const SettingsScreen(),
     };
   }
 }

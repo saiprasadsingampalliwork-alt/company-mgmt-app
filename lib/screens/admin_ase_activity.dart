@@ -223,7 +223,7 @@ class _AdminAseActivityState extends State<AdminAseActivity> {
                               color: colors.textSecondary,
                             ),
                           )
-                        : Icon(
+                        : ConnectsIcon(
                             Icons.refresh,
                             size: 18,
                             color: colors.textSecondary,
@@ -370,109 +370,53 @@ class _ActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final at = entry.at?.toLocal();
+    final tone = entry.action.isEmpty ? colors.primary : _actionColor(entry.action, colors);
+    final sentence = entry.details.isNotEmpty ? entry.details : entry.action;
+    final meta = [
+      entry.userName,
+      if (entry.module.isNotEmpty) _moduleName(entry.module),
+      if (at != null) _when(at),
+    ].where((part) => part.trim().isNotEmpty).join('  ·  ');
     return ConnectsCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 32,
+            height: 32,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.soften(colors.primary),
-              borderRadius: BorderRadius.circular(12),
+              color: tone.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(
-              _moduleIcon(entry.module),
-              size: 16,
-              color: colors.primary,
-            ),
+            child: ConnectsIcon(_moduleIcon(entry.module), size: 16, color: tone),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text.rich(
-                  TextSpan(
+                if (sentence.isNotEmpty)
+                  Text(
+                    sentence,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 14,
+                      fontWeight: FontWeight.w500,
                       height: 1.35,
                       color: colors.textPrimary,
                     ),
-                    children: [
-                      TextSpan(
-                        text: entry.userName.isEmpty
-                            ? 'Someone'
-                            : entry.userName,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      if (entry.action.isNotEmpty)
-                        TextSpan(
-                          text: ' ${entry.action} ',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: _actionColor(entry.action, colors),
-                          ),
-                        ),
-                      if (entry.details.isNotEmpty)
-                        TextSpan(text: entry.details),
-                    ],
                   ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          if (at != null)
-                            Text(
-                              _ago(at),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          if (at != null)
-                            Text(
-                              _stamp(at),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (entry.module.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: colors.raised,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          child: Text(
-                            _moduleName(entry.module),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                if (meta.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: colors.textMuted),
+                  ),
+                ],
               ],
             ),
           ),
@@ -503,6 +447,16 @@ Color _actionColor(String action, ConnectsColors colors) {
   };
 }
 
+String _when(DateTime value) {
+  final now = DateTime.now();
+  if (now.difference(value).inDays < 7) return _ago(value);
+  final day = value.day.toString().padLeft(2, '0');
+  final hour = value.hour.toString().padLeft(2, '0');
+  final minute = value.minute.toString().padLeft(2, '0');
+  final year = value.year == now.year ? '' : ' ${value.year}';
+  return '${monthShort[value.month - 1]} $day$year, $hour:$minute';
+}
+
 String _ago(DateTime value) {
   final delta = DateTime.now().difference(value);
   if (delta.inDays >= 1) {
@@ -527,13 +481,6 @@ String? _rangeName(DateTime? from, DateTime? to) {
     return '${monthShort[start.month - 1]} ${start.day}';
   }
   return '${monthShort[start.month - 1]} ${start.day} – ${monthShort[end.month - 1]} ${end.day}';
-}
-
-String _stamp(DateTime value) {
-  final day = value.day.toString().padLeft(2, '0');
-  final hour = value.hour.toString().padLeft(2, '0');
-  final minute = value.minute.toString().padLeft(2, '0');
-  return '${monthShort[value.month - 1]} $day, ${value.year} $hour:$minute';
 }
 
 class _ActivityQuery {
@@ -732,7 +679,7 @@ class _DateRange extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.date_range_outlined,
                       size: 18,
                       color: colors.textSecondary,

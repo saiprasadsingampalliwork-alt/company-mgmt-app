@@ -76,7 +76,7 @@ class _AdminHolidaysState extends State<AdminHolidays> {
                     tooltip: 'Previous month',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _shift(-1),
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const ConnectsIcon(Icons.chevron_left),
                   ),
                   Expanded(
                     child: Text(
@@ -92,7 +92,7 @@ class _AdminHolidaysState extends State<AdminHolidays> {
                     tooltip: 'Next month',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => _shift(1),
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const ConnectsIcon(Icons.chevron_right),
                   ),
                 ],
               ),
@@ -140,7 +140,7 @@ class _AdminHolidaysState extends State<AdminHolidays> {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Column(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.calendar_today_outlined,
                   size: 28,
                   color: colors.textMuted,
@@ -183,7 +183,7 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: context.colors.primary),
+        ConnectsIcon(icon, size: 18, color: context.colors.primary),
         const SizedBox(width: 6),
         Text(
           label,
@@ -371,98 +371,76 @@ class _HolidayCard extends StatelessWidget {
     final colors = context.colors;
     final color = _typeColor(item.type, colors);
     final range = _range(item);
-    return ConnectsCard(
+    final start = item.start;
+    return ConnectsRecord(
+      title: item.name,
+      leading: start == null ? null : _DateBlock(date: start, color: colors.primary),
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        item.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (item.recurring) ...[
-                      const SizedBox(width: 4),
-                      Icon(Icons.repeat, size: 14, color: colors.textMuted),
-                    ],
-                  ],
-                ),
-              ),
-              if (item.imageUrl != null) ...[
-                const SizedBox(width: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    item.imageUrl!,
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) =>
-                        const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ConnectsStatusChip(label: item.type, color: color),
-              if (range.isNotEmpty)
-                Text(
-                  range,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              if (item.spanDays > 1)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.raised,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    child: Text(
-                      '${item.spanDays} days',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (item.description.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              item.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.35,
-                color: colors.textSecondary,
-              ),
+      tags: [
+        if (item.recurring) ConnectsIcon(Icons.repeat, size: 14, color: colors.textMuted),
+        if (item.type.isNotEmpty) ConnectsStatusChip(label: item.type, color: color),
+        if (item.imageUrl != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Image.network(
+              item.imageUrl!,
+              width: 20,
+              height: 20,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stack) => const SizedBox.shrink(),
             ),
-          ],
+          ),
+      ],
+      subtitle: range.isEmpty && item.spanDays <= 1
+          ? null
+          : ConnectsInline(
+              children: [
+                if (range.isNotEmpty) Text(range),
+                if (item.spanDays > 1) Text('${item.spanDays} days'),
+              ],
+            ),
+      details: [item.description],
+    );
+  }
+}
+
+class _DateBlock extends StatelessWidget {
+  const _DateBlock({required this.date, required this.color});
+
+  final DateTime date;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            monthShort[date.month - 1].toUpperCase(),
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+              color: color,
+              height: 1.1,
+            ),
+          ),
+          Text(
+            '${date.day}',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: color,
+              height: 1.15,
+            ),
+          ),
         ],
       ),
     );

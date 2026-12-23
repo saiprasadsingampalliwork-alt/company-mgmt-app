@@ -198,75 +198,55 @@ class _AnnouncementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final priority = _priorityColor(item.status, colors);
-    return ConnectsCard(
+    return ConnectsRecord(
+      title: item.title,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Icon(Icons.campaign_outlined, size: 16, color: priority),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (item.status.isNotEmpty) ...[
-                const SizedBox(width: 8),
-                ConnectsStatusChip(label: item.status, color: priority),
-              ],
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'By ${item.author.isEmpty ? 'Unknown' : item.author}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          if (item.detail.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
+      tags: [
+        if (item.status.isNotEmpty) ConnectsStatusChip(label: item.status, color: priority),
+      ],
+      subtitle: item.detail.trim().isEmpty
+          ? null
+          : Text(
               item.detail,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.35,
-                color: colors.textSecondary,
+              style: const TextStyle(height: 1.35),
+            ),
+      footer: Row(
+        children: [
+          Expanded(
+            child: DefaultTextStyle.merge(
+              style: TextStyle(fontSize: 12, color: colors.textMuted),
+              child: ConnectsInline(
+                children: [
+                  if (item.author.isNotEmpty)
+                    Flexible(
+                      child: Text(
+                        'By ${item.author}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  Text(
+                    item.expiresAt == null
+                        ? 'No expiry'
+                        : _written(item.expiresAt!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
+          ),
+          if (item.documentName.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            ConnectsStatusChip(label: 'Doc', color: colors.primary),
           ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              ConnectsStatusChip(
-                label: item.active ? 'Active' : 'Inactive',
-                color: item.active ? colors.success : colors.textMuted,
-              ),
-              if (item.documentName.isNotEmpty) ...[
-                const SizedBox(width: 6),
-                ConnectsStatusChip(label: 'Doc', color: colors.primary),
-              ],
-              const Spacer(),
-              Text(
-                item.expiresAt == null
-                    ? 'No expiry'
-                    : _written(item.expiresAt!),
-                style: TextStyle(fontSize: 11, color: colors.textMuted),
-              ),
-            ],
+          const SizedBox(width: 6),
+          ConnectsStatusChip(
+            label: item.active ? 'Active' : 'Inactive',
+            color: item.active ? colors.success : colors.textMuted,
+            dot: true,
           ),
         ],
       ),
@@ -337,7 +317,7 @@ class _AnnouncementDetail extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.campaign_outlined, size: 18, color: priority),
+                child: ConnectsIcon(Icons.campaign_outlined, size: 18, color: priority),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -365,7 +345,7 @@ class _AnnouncementDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -447,7 +427,7 @@ class _AnnouncementDetail extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Row(
               children: [
-                Icon(Icons.info_outline, size: 16, color: colors.textMuted),
+                ConnectsIcon(Icons.info_outline, size: 16, color: colors.textMuted),
                 const SizedBox(width: 8),
                 Text(
                   'Status',
@@ -525,7 +505,7 @@ class _DetailLine extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: colors.textMuted),
+          ConnectsIcon(icon, size: 16, color: colors.textMuted),
           const SizedBox(width: 8),
           Text(
             '$label:',

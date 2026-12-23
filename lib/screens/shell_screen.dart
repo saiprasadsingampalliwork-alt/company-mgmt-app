@@ -16,7 +16,6 @@ import 'leads_screen.dart';
 import 'leaves_screen.dart';
 import 'projects_screen.dart';
 import 'reports_screen.dart';
-import 'settings_screen.dart';
 import 'staff_live_screen.dart';
 import 'tasks_screen.dart';
 
@@ -97,7 +96,6 @@ class _ShellScreenState extends State<ShellScreen> {
           AnalyticsScreen(),
           ActivityScreen(),
           ReportsScreen(),
-          SettingsScreen(),
         ],
       ),
     );
@@ -123,26 +121,26 @@ Widget? sectionFloatingAction(
     AppSection.leaves => FloatingActionButton.extended(
       heroTag: 'apply-leave',
       onPressed: () => showConnectsSheet(context, const ApplyLeaveForm()),
-      icon: const Icon(Icons.add),
+      icon: const ConnectsIcon(Icons.add),
       label: const Text('Apply leave'),
     ),
     AppSection.calls => FloatingActionButton.extended(
       heroTag: 'add-call',
       onPressed: () => showConnectsSheet(context, const AddCallForm()),
-      icon: const Icon(Icons.add),
+      icon: const ConnectsIcon(Icons.add),
       label: const Text('Add call'),
     ),
     AppSection.leads => FloatingActionButton.extended(
       heroTag: 'add-lead',
       onPressed: () => showConnectsSheet(context, const AddLeadForm()),
-      icon: const Icon(Icons.add),
+      icon: const ConnectsIcon(Icons.add),
       label: const Text('Add lead'),
     ),
     AppSection.projects when model.openProjectId == null =>
       FloatingActionButton.extended(
         heroTag: 'add-project',
         onPressed: () => showConnectsSheet(context, const AddProjectForm()),
-        icon: const Icon(Icons.add),
+        icon: const ConnectsIcon(Icons.add),
         label: const Text('Add project'),
       ),
     _ => null,

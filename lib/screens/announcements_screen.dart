@@ -83,60 +83,24 @@ class _AnnouncementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    return ConnectsRecord(
+      title: item.title,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              ConnectsStatusChip(
-                label: item.priority,
-                color: _priorityColor(item.priority, colors),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'By ${item.author} · ${item.body}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              ConnectsStatusChip(
-                label: item.active ? 'Active' : 'Expired',
-                color: item.active ? colors.success : colors.textMuted,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  item.expiry,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: TextStyle(fontSize: 11, color: colors.textMuted),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+      tags: [
+        ConnectsStatusChip(
+          label: item.priority,
+          color: _priorityColor(item.priority, colors),
+        ),
+        if (!item.active)
+          ConnectsStatusChip(label: 'Expired', color: colors.textMuted),
+      ],
+      subtitle: item.body.trim().isEmpty
+          ? null
+          : Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+      details: [
+        if (item.author.trim().isNotEmpty) 'By ${item.author}',
+        item.expiry,
+      ],
     );
   }
 }

@@ -138,7 +138,7 @@ class _ProjectCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.location_on_outlined,
                       size: 14,
                       color: colors.textMuted,
@@ -224,7 +224,7 @@ class _ProjectDetailState extends State<_ProjectDetail> {
           padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
           child: Row(
             children: [
-              Icon(Icons.apartment_outlined, size: 18, color: colors.primary),
+              ConnectsIcon(Icons.apartment_outlined, size: 18, color: colors.primary),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
@@ -235,7 +235,7 @@ class _ProjectDetailState extends State<_ProjectDetail> {
               IconButton(
                 tooltip: 'Close',
                 onPressed: () => model.showProject(null),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -320,7 +320,7 @@ class _ProjectDetailState extends State<_ProjectDetail> {
                             const SizedBox(height: 2),
                             Row(
                               children: [
-                                const Icon(
+                                const ConnectsIcon(
                                   Icons.location_on_outlined,
                                   size: 14,
                                   color: Colors.white,
@@ -566,7 +566,7 @@ class _TypePriceLine extends StatelessWidget {
       builder: (context, constraints) {
         return Row(
           children: [
-            Icon(Icons.apartment_outlined, size: 16, color: iconColor),
+            ConnectsIcon(Icons.apartment_outlined, size: 16, color: iconColor),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -649,7 +649,7 @@ class ProjectCover extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.apartment, size: 46, color: Color(0xCCFFFFFF)),
+        child: ConnectsIcon(Icons.apartment, size: 46, color: Color(0xCCFFFFFF)),
       ),
     );
   }
@@ -977,7 +977,7 @@ class _ImagePickerState extends State<_ImagePicker> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(Icons.link, size: 14, color: colors.primary),
+              ConnectsIcon(Icons.link, size: 14, color: colors.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -990,7 +990,7 @@ class _ImagePickerState extends State<_ImagePicker> {
               IconButton(
                 tooltip: 'Remove image',
                 onPressed: () => widget.onUrl(null),
-                icon: Icon(Icons.close, size: 16, color: colors.textMuted),
+                icon: ConnectsIcon(Icons.close, size: 16, color: colors.textMuted),
               ),
             ],
           ),
@@ -1057,7 +1057,7 @@ class _TagFieldState extends State<_TagField> {
             IconButton.filled(
               tooltip: 'Add',
               onPressed: _input.text.trim().isEmpty ? null : _add,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const ConnectsIcon(Icons.add, size: 18),
             ),
           ],
         ),
@@ -1134,7 +1134,7 @@ class _CoverArrow extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
-        icon: Icon(icon, size: 18, color: const Color(0xFF1B2B23)),
+        icon: ConnectsIcon(icon, size: 18, color: const Color(0xFF1B2B23)),
       ),
     );
     if (!center) return button;
@@ -1163,7 +1163,7 @@ class _DetailBlock extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: colors.primary),
+              ConnectsIcon(icon, size: 16, color: colors.primary),
               const SizedBox(width: 6),
               Text(
                 title,
@@ -1194,7 +1194,7 @@ class _DateFact extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.calendar_today_outlined, size: 14, color: colors.textMuted),
+        ConnectsIcon(Icons.calendar_today_outlined, size: 14, color: colors.textMuted),
         const SizedBox(width: 6),
         Text(
           '$label: ${formatMonthYear(date)}',

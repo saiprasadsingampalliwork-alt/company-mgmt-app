@@ -21,19 +21,28 @@ class ManagerDashboard extends StatelessWidget {
         : data.companyName;
     final open = AppScope.of(context).openStaff;
     final board = _board(data);
-    final team = data.peopleIn(data.companyName)
+    final team = data
+        .peopleIn(data.companyName)
         .where((person) => person.role.toLowerCase() == 'employee')
         .toList();
     return ConnectsPage(
       children: [
-        Text(
-          'Monitor your team at $company',
-          style: TextStyle(fontSize: 13, color: colors.textSecondary),
+        const ConnectsGreeting(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Text(
+            'Monitor your team at $company',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
+          ),
         ),
+        const ConnectsGroupLabel('Key figures'),
         ConnectsGrid(
+          gap: 8,
           children: [
             for (final tile in board.tiles)
-              _Tile(
+              ConnectsStatCard(
                 label: tile.label,
                 value: tile.value,
                 subtitle: tile.subtitle,
@@ -43,19 +52,42 @@ class ManagerDashboard extends StatelessWidget {
               ),
           ],
         ),
+        const ConnectsGroupLabel('Team insights'),
+        ConnectsCard(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              for (var index = 0; index < board.links.length; index++) ...[
+                if (index > 0)
+                  Divider(height: 1, indent: 52, color: colors.border),
+                _LinkRow(
+                  label: board.links[index].label,
+                  subtitle: board.links[index].subtitle,
+                  icon: board.links[index].icon,
+                  color: board.links[index].color,
+                  onTap: () => open(board.links[index].destination),
+                ),
+              ],
+            ],
+          ),
+        ),
+        _Reminders(events: _events(data)),
+        _TeamCalendar(events: _events(data)),
         _StatusCard(
           title: board.leadTitle,
+          icon: Icons.filter_alt_outlined,
+          color: colors.primary,
           slices: board.leads,
           empty: board.leadEmpty,
         ),
         _StatusCard(
           title: board.taskTitle,
+          icon: Icons.fact_check_outlined,
+          color: colors.accent,
           slices: board.tasks,
           empty: board.taskEmpty,
         ),
         _Performance(calls: board.calls, team: team),
-        _Reminders(events: _events(data)),
-        _TeamCalendar(events: _events(data)),
       ],
     );
   }
@@ -64,6 +96,7 @@ class ManagerDashboard extends StatelessWidget {
 class _Board {
   const _Board({
     required this.tiles,
+    required this.links,
     required this.leadTitle,
     required this.leads,
     required this.leadEmpty,
@@ -74,6 +107,7 @@ class _Board {
   });
 
   final List<_TileData> tiles;
+  final List<_LinkData> links;
   final String leadTitle;
   final List<_Slice> leads;
   final String leadEmpty;
@@ -95,6 +129,22 @@ class _TileData {
 
   final String label;
   final String value;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final String destination;
+}
+
+class _LinkData {
+  const _LinkData({
+    required this.label,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.destination,
+  });
+
+  final String label;
   final String subtitle;
   final IconData icon;
   final Color color;
@@ -183,17 +233,17 @@ _Board _group(AdminSnapshot data) {
         color: const Color(0xFFF5A623),
         destination: 'common-leaves',
       ),
-      const _TileData(
+    ],
+    links: const [
+      _LinkData(
         label: 'Employee Reports',
-        value: 'View',
         subtitle: 'Performance insights',
         icon: Icons.bar_chart,
         color: Color(0xFF1F9D55),
         destination: 'group-reports',
       ),
-      const _TileData(
+      _LinkData(
         label: 'Employee Activity',
-        value: 'Monitor',
         subtitle: 'Recent actions',
         icon: Icons.monitor_heart_outlined,
         color: Color(0xFF9333EA),
@@ -273,17 +323,17 @@ _Board _ase(AdminSnapshot data) {
         color: const Color(0xFFF5A623),
         destination: 'common-leaves',
       ),
-      const _TileData(
+    ],
+    links: const [
+      _LinkData(
         label: 'Employee Reports',
-        value: 'View',
         subtitle: 'Performance insights',
         icon: Icons.bar_chart,
         color: Color(0xFF1F9D55),
         destination: 'ase-reports',
       ),
-      const _TileData(
+      _LinkData(
         label: 'Employee Activity',
-        value: 'Monitor',
         subtitle: 'Recent actions',
         icon: Icons.monitor_heart_outlined,
         color: Color(0xFF9333EA),
@@ -358,9 +408,10 @@ _Board _capital(AdminSnapshot data) {
         color: const Color(0xFFF5A623),
         destination: 'common-leaves',
       ),
-      const _TileData(
+    ],
+    links: const [
+      _LinkData(
         label: 'Employee Reports',
-        value: 'View',
         subtitle: 'Performance insights',
         icon: Icons.bar_chart,
         color: Color(0xFF1F9D55),
@@ -435,7 +486,7 @@ const _groupTaskLabels = {
   'in_progress': 'In Progress',
   'site_visit': 'Site Visit',
   'family_visit': 'Family Visit',
-  'perfect_family_visit': 'Perfect F. Visit',
+  'perfect_family_visit': 'Perfect Family Visit',
 };
 
 const _groupTaskColors = {
@@ -502,10 +553,9 @@ bool _sameDay(DateTime? moment, DateTime day) {
       local.day == day.day;
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile({
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
     required this.label,
-    required this.value,
     required this.subtitle,
     required this.icon,
     required this.color,
@@ -513,7 +563,6 @@ class _Tile extends StatelessWidget {
   });
 
   final String label;
-  final String value;
   final String subtitle;
   final IconData icon;
   final Color color;
@@ -522,43 +571,102 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
+        child: Row(
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.soften(color, 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: Center(
+                  child: ConnectsIcon(icon, size: 20, color: color),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+                  ),
+                ],
+              ),
+            ),
+            ConnectsIcon(
+              Icons.chevron_right,
+              size: 18,
+              color: colors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.child,
+    this.trailing,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final Widget child;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConnectsCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              ConnectsIcon(icon, size: 20, color: color),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  label,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(icon, size: 16, color: color),
-                ),
-              ),
+              ?trailing,
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: colors.textMuted),
-          ),
+          const SizedBox(height: 12),
+          child,
         ],
       ),
     );
@@ -568,11 +676,15 @@ class _Tile extends StatelessWidget {
 class _StatusCard extends StatelessWidget {
   const _StatusCard({
     required this.title,
+    required this.icon,
+    required this.color,
     required this.slices,
     required this.empty,
   });
 
   final String title;
+  final IconData icon;
+  final Color color;
   final List<_Slice> slices;
   final String empty;
 
@@ -580,86 +692,147 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final total = slices.fold<int>(0, (sum, slice) => sum + slice.value);
-    return ConnectsCard(
+    return _Panel(
+      title: title,
+      icon: icon,
+      color: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
             total == 0 ? empty : '$total total',
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
+            style: TextStyle(fontSize: 11, color: colors.textMuted),
           ),
-          const SizedBox(height: 12),
-          if (total == 0)
-            const SizedBox(height: 8)
-          else ...[
-            Center(
-              child: SizedBox(
-                width: 148,
-                height: 148,
-                child: CustomPaint(
-                  painter: _DonutPainter(slices),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '$total',
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          'Total',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            for (final slice in slices) ...[
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: slice.color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      slice.label,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${slice.value} (${_share(slice.value, total)}%)',
-                    style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ],
+          if (total > 0) ...[
+            const SizedBox(height: 10),
+            _DonutChart(slices: slices, total: total),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DonutChart extends StatelessWidget {
+  const _DonutChart({required this.slices, required this.total});
+
+  final List<_Slice> slices;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final ring = SizedBox(
+      width: 116,
+      height: 116,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: const Size.square(116),
+            painter: _DonutPainter(slices),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(26),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$total',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Total',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10, color: colors.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    final legend = Column(
+      children: [
+        for (var index = 0; index < slices.length; index++) ...[
+          if (index > 0) const SizedBox(height: 7),
+          _LegendTile(slice: slices[index], total: total),
+        ],
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 250) {
+          return Column(children: [ring, const SizedBox(height: 12), legend]);
+        }
+        return Row(
+          children: [
+            ring,
+            const SizedBox(width: 16),
+            Expanded(child: legend),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LegendTile extends StatelessWidget {
+  const _LegendTile({required this.slice, required this.total});
+
+  final _Slice slice;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(color: slice.color, shape: BoxShape.circle),
+          child: const SizedBox(width: 8, height: 8),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            slice.label,
+            maxLines: 2,
+            style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '${slice.value}',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: colors.textPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        SizedBox(
+          width: 38,
+          child: Text(
+            '${_share(slice.value, total)}%',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontSize: 11.5,
+              color: colors.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -675,20 +848,18 @@ class _Performance extends StatelessWidget {
     final colors = context.colors;
     final answered = calls.where((call) => call.answered).length;
     final converted = calls.where((call) => call.converted).length;
-    return ConnectsCard(
+    final shown = team.take(8).toList();
+    return _Panel(
+      title: 'Team Performance',
+      icon: Icons.insights_outlined,
+      color: colors.success,
+      trailing: Text(
+        'Today',
+        style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Team Performance',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Today',
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          const SizedBox(height: 12),
           Row(
             children: [
               _Figure(
@@ -710,40 +881,42 @@ class _Performance extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           if (team.isEmpty)
             Text(
-              'No team members found.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: colors.textSecondary),
+              'No employees are assigned to your team.',
+              style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
             )
           else
-            for (final person in team.take(8))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        person.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
+            for (var index = 0; index < shown.length; index++) ...[
+              if (index > 0) const SizedBox(height: 8),
+              Row(
+                children: [
+                  ConnectsAvatar(name: shown[index].name, size: 26),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      shown[index].name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    Text(
-                      '${_forPerson(calls, person.recordId)} today',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.textSecondary,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_forPerson(calls, shown[index].recordId)} today',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ],
         ],
       ),
     );
@@ -767,26 +940,33 @@ class _Figure extends StatelessWidget {
     return Expanded(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
+          color: colors.soften(color, 0.08),
+          borderRadius: BorderRadius.circular(9),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
           child: Column(
             children: [
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: color,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 1),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: colors.textSecondary),
+                style: TextStyle(fontSize: 10.5, color: colors.textMuted),
               ),
             ],
           ),
@@ -805,7 +985,7 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final total = slices.fold<int>(0, (sum, slice) => sum + slice.value);
     if (total <= 0) return;
-    const stroke = 18.0;
+    final stroke = size.width * 0.15;
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -814,11 +994,18 @@ class _DonutPainter extends CustomPainter {
       center: size.center(Offset.zero),
       radius: size.width / 2 - stroke / 2,
     );
+    final gap = slices.length > 1 ? 3 * math.pi / 180 : 0.0;
     var start = -math.pi / 2;
     for (final slice in slices) {
       final sweep = slice.value / total * math.pi * 2;
       paint.color = slice.color;
-      canvas.drawArc(rect, start, sweep, false, paint);
+      canvas.drawArc(
+        rect,
+        start + gap / 2,
+        math.max(0.0, sweep - gap),
+        false,
+        paint,
+      );
       start += sweep;
     }
   }
@@ -901,35 +1088,39 @@ class _Reminders extends StatelessWidget {
     final colors = context.colors;
     final reminders = events.where((event) => event.reminder).toList();
     final now = dateOnly(DateTime.now());
-    return ConnectsCard(
+    final shown = reminders.take(8).toList();
+    return _Panel(
+      title: 'Reminders',
+      icon: Icons.notifications_active_outlined,
+      color: colors.warning,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Reminders',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
           Text(
             'Your lead follow-up reminders',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: colors.textSecondary),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           if (reminders.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               child: Center(
                 child: Column(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.notifications_none_outlined,
-                      size: 28,
+                      size: 24,
                       color: colors.textMuted,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
                       'No reminders set',
-                      style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colors.textSecondary,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -942,56 +1133,77 @@ class _Reminders extends StatelessWidget {
               ),
             )
           else
-            for (final event in reminders.take(8)) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          event.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        if (event.detail.isNotEmpty)
-                          Text(
-                            event.detail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    event.day.isBefore(now)
-                        ? 'Overdue'
-                        : isSameDay(event.day, now)
-                        ? 'Today'
-                        : formatDayMonth(event.day),
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: event.day.isBefore(now)
-                          ? colors.danger
-                          : colors.accent,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+            for (var index = 0; index < shown.length; index++) ...[
+              if (index > 0) const SizedBox(height: 10),
+              _ReminderRow(event: shown[index], now: now),
             ],
         ],
       ),
+    );
+  }
+}
+
+class _ReminderRow extends StatelessWidget {
+  const _ReminderRow({required this.event, required this.now});
+
+  final _Mark event;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final overdue = event.day.isBefore(now);
+    final tone = overdue ? colors.danger : colors.accent;
+    return Row(
+      children: [
+        ConnectsAvatar(name: event.title, size: 28),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                event.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (event.detail.isNotEmpty)
+                Text(
+                  event.detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.soften(tone, 0.12),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            child: Text(
+              overdue
+                  ? 'Overdue'
+                  : isSameDay(event.day, now)
+                  ? 'Today'
+                  : formatDayMonth(event.day),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: tone,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1029,58 +1241,69 @@ class _TeamCalendarState extends State<_TeamCalendar> {
     final shown = chosen == null
         ? const <_Mark>[]
         : widget.events.where((event) => isSameDay(event.day, chosen)).toList();
-    return ConnectsCard(
+    return _Panel(
+      title: 'Team Calendar',
+      icon: Icons.calendar_month_outlined,
+      color: colors.primary,
+      trailing: TextButton(
+        onPressed: () => setState(() {
+          _month = DateTime(now.year, now.month);
+          _selected = now;
+        }),
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: const Text('Today'),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Team Calendar',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-              ),
-              TextButton(
-                onPressed: () => setState(() {
-                  _month = DateTime(now.year, now.month);
-                  _selected = now;
-                }),
-                child: const Text('Today'),
-              ),
-            ],
-          ),
           Text(
             '$upcoming upcoming events',
             style: TextStyle(fontSize: 12, color: colors.textSecondary),
           ),
-          const SizedBox(height: 8),
-          Row(
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 14,
+            runSpacing: 4,
             children: [
-              _Dot(color: colors.accent),
-              const SizedBox(width: 6),
-              Text(
-                'Reminders',
-                style: TextStyle(fontSize: 12, color: colors.textSecondary),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Dot(color: colors.accent),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Reminders',
+                    style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
-              _Dot(color: colors.primary),
-              const SizedBox(width: 6),
-              Text(
-                'Task Deadlines',
-                style: TextStyle(fontSize: 12, color: colors.textSecondary),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Dot(color: colors.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Task Deadlines',
+                    style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Row(
             children: [
               IconButton(
                 tooltip: 'Previous month',
+                visualDensity: VisualDensity.compact,
                 onPressed: () => setState(() {
                   _month = DateTime(_month.year, _month.month - 1);
                 }),
-                icon: const Icon(Icons.chevron_left),
+                icon: const ConnectsIcon(Icons.chevron_left, size: 20),
               ),
               Expanded(
                 child: Text(
@@ -1088,22 +1311,31 @@ class _TeamCalendarState extends State<_TeamCalendar> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
               IconButton(
                 tooltip: 'Next month',
+                visualDensity: VisualDensity.compact,
                 onPressed: () => setState(() {
                   _month = DateTime(_month.year, _month.month + 1);
                 }),
-                icon: const Icon(Icons.chevron_right),
+                icon: const ConnectsIcon(Icons.chevron_right, size: 20),
               ),
             ],
           ),
           Row(
             children: [
-              for (final label in const ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'])
+              for (final label in const [
+                'Su',
+                'Mo',
+                'Tu',
+                'We',
+                'Th',
+                'Fr',
+                'Sa',
+              ])
                 Expanded(
                   child: Text(
                     label,
@@ -1136,15 +1368,18 @@ class _TeamCalendarState extends State<_TeamCalendar> {
               child: Center(
                 child: Column(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.calendar_today_outlined,
-                      size: 26,
+                      size: 22,
                       color: colors.textMuted,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     const Text(
                       'Select a date',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -1167,7 +1402,9 @@ class _TeamCalendarState extends State<_TeamCalendar> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
-                    _Dot(color: event.reminder ? colors.accent : colors.primary),
+                    _Dot(
+                      color: event.reminder ? colors.accent : colors.primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1182,7 +1419,10 @@ class _TeamCalendarState extends State<_TeamCalendar> {
                     ),
                     Text(
                       event.reminder ? 'Reminder' : 'Task',
-                      style: TextStyle(fontSize: 12, color: colors.textSecondary),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ],
                 ),

@@ -25,7 +25,7 @@ class LeadDetailScreen extends StatelessWidget {
       leading: IconButton(
         tooltip: 'Back',
         onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.arrow_back, size: 22),
+        icon: const ConnectsIcon(Icons.arrow_back, size: 22),
       ),
       body: lead == null
           ? const Center(child: Text('This lead is no longer available.'))

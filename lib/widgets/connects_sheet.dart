@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
 class ConnectsSheetFrame extends StatelessWidget {
   const ConnectsSheetFrame({
@@ -44,7 +45,7 @@ class ConnectsSheetFrame extends StatelessWidget {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const ConnectsIcon(Icons.close, size: 20),
                 ),
               ],
             ),

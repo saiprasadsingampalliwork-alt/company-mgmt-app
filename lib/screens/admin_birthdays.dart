@@ -267,101 +267,76 @@ class _BirthdayCard extends StatelessWidget {
         ? '${item.age} years'
         : 'Hidden';
     final days = item.today ? 'Today!' : '${item.daysUntil} days';
-    return ConnectsCard(
+    final date = item.nextBirthday ?? item.birthDate;
+    final born = item.birthDate;
+    return ConnectsRecord(
+      title: item.name,
+      leading: date == null ? null : _DateBlock(date: date, color: colors.accent),
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            item.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          if (who.isNotEmpty) ...[
-            const SizedBox(height: 2),
+      tags: [ConnectsStatusChip(label: days, color: _daysColor(item, colors))],
+      subtitle: who.isEmpty
+          ? null
+          : Text(who, maxLines: 1, overflow: TextOverflow.ellipsis),
+      footer: DefaultTextStyle.merge(
+        style: TextStyle(fontSize: 12, color: colors.textMuted),
+        child: ConnectsInline(
+          children: [
+            if (born != null) Text(_written(born)),
+            Text(age),
             Text(
-              who,
+              item.announce ? 'Announce: Yes' : 'Announce: No',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: colors.textSecondary),
+              style: item.announce
+                  ? TextStyle(color: colors.success, fontWeight: FontWeight.w600)
+                  : null,
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Fact(
-                  label: 'Birth Date',
-                  value: _written(item.birthDate),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Fact(label: 'Age', value: age),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _Fact(
-                  label: 'Next Birthday',
-                  value: _written(item.nextBirthday),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Days Until',
-                      style: TextStyle(fontSize: 11, color: colors.textMuted),
-                    ),
-                    const SizedBox(height: 4),
-                    ConnectsStatusChip(
-                      label: days,
-                      color: _daysColor(item, colors),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ConnectsStatusChip(
-            label: item.announce ? 'Announce: Yes' : 'Announce: No',
-            color: item.announce ? colors.success : colors.textMuted,
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
+class _DateBlock extends StatelessWidget {
+  const _DateBlock({required this.date, required this.color});
 
-  final String label;
-  final String value;
+  final DateTime date;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 11, color: colors.textMuted)),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-      ],
+    return Container(
+      width: 42,
+      height: 42,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            monthShort[date.month - 1].toUpperCase(),
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+              color: color,
+              height: 1.1,
+            ),
+          ),
+          Text(
+            '${date.day}',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: color,
+              height: 1.15,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

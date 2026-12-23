@@ -97,24 +97,34 @@ class _AdminGroupAnalyticsState extends State<AdminGroupAnalytics> {
             style: TextStyle(fontSize: 13, color: colors.textSecondary),
           )
         else ...[
-          _MetricCard(
-            label: 'Conversion Rate',
-            value: '${report.rate.toStringAsFixed(1)}%',
-            subtitle:
-                '${report.convertedCustomers} of ${report.totalCustomers} customers converted',
-            icon: Icons.trending_up,
-          ),
-          _MetricCard(
-            label: 'Pending Conversions',
-            value: '${report.pending}',
-            subtitle: 'Customers awaiting conversion',
-            icon: Icons.schedule,
-          ),
-          _MetricCard(
-            label: 'Total Conversions',
-            value: '${report.convertedCustomers}',
-            subtitle: 'Customers converted to leads',
-            icon: Icons.search,
+          ConnectsCard(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  _Figure(
+                    label: 'Rate',
+                    value: '${report.rate.toStringAsFixed(1)}%',
+                    note: '${report.convertedCustomers} of ${report.totalCustomers}',
+                    color: colors.primary,
+                  ),
+                  VerticalDivider(width: 1, color: colors.border),
+                  _Figure(
+                    label: 'Pending',
+                    value: '${report.pending}',
+                    note: 'Awaiting',
+                    color: colors.warning,
+                  ),
+                  VerticalDivider(width: 1, color: colors.border),
+                  _Figure(
+                    label: 'Converted',
+                    value: '${report.convertedCustomers}',
+                    note: 'Into leads',
+                    color: colors.success,
+                  ),
+                ],
+              ),
+            ),
           ),
           ConnectsCard(
             child: Column(
@@ -205,7 +215,7 @@ class _RangeButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.calendar_today_outlined,
                   size: 16,
                   color: colors.textSecondary,
@@ -231,53 +241,59 @@ class _RangeButton extends StatelessWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
+class _Figure extends StatelessWidget {
+  const _Figure({
     required this.label,
     required this.value,
-    required this.subtitle,
-    required this.icon,
+    required this.note,
+    required this.color,
   });
 
   final String label;
   final String value;
-  final String subtitle;
-  final IconData icon;
+  final String note;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(fontSize: 13, color: colors.textSecondary),
-                ),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          children: [
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: colors.textSecondary,
               ),
-              Icon(icon, size: 16, color: colors.textMuted),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.6,
-              height: 1.05,
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 12, color: colors.textMuted),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.5,
+                height: 1.1,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: colors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -357,15 +373,12 @@ class _TrendChart extends StatelessWidget {
     final colors = context.colors;
     final hasAny = points.any((point) => point.count > 0);
     if (!hasAny) {
-      return SizedBox(
-        height: 160,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _TrendPainter(
-            counts: const [],
-            line: colors.primary,
-            grid: colors.border,
-            surface: colors.surface,
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: Text(
+            'No conversions in this period',
+            style: TextStyle(fontSize: 13, color: colors.textMuted),
           ),
         ),
       );

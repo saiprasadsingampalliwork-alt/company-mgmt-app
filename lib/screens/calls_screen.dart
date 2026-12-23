@@ -188,59 +188,48 @@ class _CallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    final title = call.name.isEmpty ? call.phone : call.name;
+    final company = call.company.trim();
+    return ConnectsRecord(
+      title: title,
+      avatar: title,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      tags: [
+        ConnectsStatusChip(
+          label: call.status,
+          color: callStatusColor(call.status, colors),
+        ),
+      ],
+      subtitle: ConnectsInline(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  call.name.isEmpty ? call.phone : call.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+          if (company.isNotEmpty && company != '—' && company != '-')
+            Flexible(
+              child: Text(
+                company,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              ConnectsStatusChip(
-                label: call.status,
-                color: callStatusColor(call.status, colors),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          ConnectsPhone(
-            call.phone,
-            style: const TextStyle(fontSize: 12),
-          ),
-          if (call.followUp != null) ...[
-            const SizedBox(height: 6),
-            Row(
+            ),
+          ConnectsPhone(call.phone, style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+      details: [call.services.join(', ')],
+      footer: call.followUp == null
+          ? null
+          : Row(
               children: [
-                Icon(Icons.schedule, size: 14, color: colors.textMuted),
+                ConnectsIcon(Icons.schedule, size: 14, color: colors.textMuted),
                 const SizedBox(width: 4),
-                Text(
-                  followUpLabel(call.followUp!),
-                  style: TextStyle(fontSize: 11, color: colors.textMuted),
+                Flexible(
+                  child: Text(
+                    followUpLabel(call.followUp!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: colors.textMuted),
+                  ),
                 ),
               ],
             ),
-          ],
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final service in call.services)
-                ConnectsStatusChip(label: service, color: colors.primaryText),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
@@ -565,7 +554,7 @@ class _FilterButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.filter_list,
                   size: 18,
                   color: active ? colors.primary : colors.textPrimary,
@@ -616,7 +605,7 @@ class _ToolButton extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Icon(icon, size: 18, color: colors.textPrimary),
+            child: ConnectsIcon(icon, size: 18, color: colors.textPrimary),
           ),
         ),
       ),

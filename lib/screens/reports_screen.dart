@@ -155,7 +155,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             children: [
               Row(
                 children: [
-                  Icon(
+                  ConnectsIcon(
                     Icons.filter_alt_outlined,
                     size: 16,
                     color: colors.primary,
@@ -278,7 +278,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             children: [
               Row(
                 children: [
-                  Icon(
+                  ConnectsIcon(
                     Icons.calendar_today_outlined,
                     size: 16,
                     color: colors.primary,
@@ -299,7 +299,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               if (monthLeaves.isEmpty)
                 Row(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.check_circle_outline,
                       size: 18,
                       color: colors.success,
@@ -396,7 +396,7 @@ class _RangeButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.date_range_outlined,
                   size: 16,
                   color: colors.textMuted,
@@ -478,7 +478,7 @@ class _MetricCard extends StatelessWidget {
             child: SizedBox(
               width: 36,
               height: 36,
-              child: Icon(icon, size: 18, color: color),
+              child: ConnectsIcon(icon, size: 18, color: color),
             ),
           ),
         ],

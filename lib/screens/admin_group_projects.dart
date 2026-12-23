@@ -125,79 +125,81 @@ class _AdminGroupProjectsState extends State<AdminGroupProjects> {
       forManager: true,
       onPressed: () => editProject(context),
       child: CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              ConnectsSearchField(
-                hint: 'Search projects...',
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 8),
-              ConnectsFilterBar(
-                label: _filterLabel(),
-                active: _filtered && _search.text.trim().isEmpty,
-                onTap: _openFilters,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Project List',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                ConnectsSearchField(
+                  hint: 'Search projects...',
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 8),
+                ConnectsFilterBar(
+                  label: _filterLabel(),
+                  active: _filtered && _search.text.trim().isEmpty,
+                  onTap: _openFilters,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Project List',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    caption,
-                    style: TextStyle(fontSize: 13, color: colors.textMuted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ]),
+                    Text(
+                      caption,
+                      style: TextStyle(fontSize: 13, color: colors.textMuted),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ]),
+            ),
           ),
-        ),
-        if (projects.isEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            sliver: SliverToBoxAdapter(
-              child: ConnectsCard(
-                child: Text(
-                  widget.projects.isEmpty
-                      ? 'No projects available'
-                      : 'No projects found',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: colors.textSecondary),
+          if (projects.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverToBoxAdapter(
+                child: ConnectsCard(
+                  child: Text(
+                    widget.projects.isEmpty
+                        ? 'No projects available'
+                        : 'No projects found',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                  ),
                 ),
               ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  if (index.isOdd) return const SizedBox(height: 8);
+                  final project = projects[index ~/ 2];
+                  return _ProjectCard(
+                    project: project,
+                    onTap: () => _openProject(project),
+                    actions: AdminWriteBar(
+                      forManager: true,
+                      onEdit: () => editProject(context, project),
+                      onDelete: admin
+                          ? () => deleteProject(context, project)
+                          : null,
+                    ),
+                  );
+                }, childCount: projects.length * 2 - 1),
+              ),
             ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                if (index.isOdd) return const SizedBox(height: 8);
-                final project = projects[index ~/ 2];
-                return _ProjectCard(
-                  project: project,
-                  onTap: () => _openProject(project),
-                  actions: AdminWriteBar(
-                    forManager: true,
-                    onEdit: () => editProject(context, project),
-                    onDelete: admin ? () => deleteProject(context, project) : null,
-                  ),
-                );
-              }, childCount: projects.length * 2 - 1),
-            ),
-          ),
-      ],
+        ],
       ),
     );
   }
@@ -231,96 +233,59 @@ class _ProjectCard extends StatelessWidget {
     final colors = context.colors;
     final tone = _statusTone(project.status, colors);
     final photo = project.coverUrl;
-    return ConnectsCard(
-      padding: EdgeInsets.zero,
-      onTap: onTap,
-      actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (photo != null)
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(18),
-              ),
-              child: SizedBox(
-                height: 148,
-                width: double.infinity,
-                child: Image.network(
+    final dates = [
+      if (project.launchDate != null)
+        'Launch ${_monthYear(project.launchDate)}',
+      if (project.possessionDate != null)
+        'Possession ${_monthYear(project.possessionDate)}',
+    ];
+    return ConnectsRecord(
+      title: project.name,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: photo == null
+              ? ColoredBox(
+                  color: colors.soften(tone, 0.12),
+                  child: ConnectsIcon(Icons.apartment, size: 24, color: tone),
+                )
+              : Image.network(
                   photo,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stack) =>
-                      const _PhotoFallback(),
+                      const _PhotoFallback(size: 24),
                 ),
-              ),
+        ),
+      ),
+      onTap: onTap,
+      actions: actions,
+      subtitle: project.location.isEmpty
+          ? null
+          : Text(
+              project.location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
+      details: [project.typeLabel, project.priceLabel],
+      footer: dates.isEmpty && project.statusLabel.isEmpty
+          ? null
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        project.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (project.statusLabel.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      _Pill(label: project.statusLabel, tone: tone),
-                    ],
-                  ],
-                ),
-                if (project.location.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                if (project.statusLabel.isNotEmpty)
+                  _Pill(label: project.statusLabel, tone: tone),
+                if (dates.isNotEmpty) ...[
+                  if (project.statusLabel.isNotEmpty) const SizedBox(height: 4),
                   Text(
-                    project.location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    dates.join('  ·  '),
+                    maxLines: 2,
                     style: TextStyle(fontSize: 12, color: colors.textMuted),
                   ),
                 ],
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        project.typeLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      project.priceLabel,
-                      style: TextStyle(fontSize: 12, color: colors.textMuted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Launch ${_monthYear(project.launchDate)} · Possession ${_monthYear(project.possessionDate)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -376,14 +341,14 @@ class _ProjectDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
           if (project.location.isNotEmpty)
             Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.location_on_outlined,
                   size: 15,
                   color: colors.textMuted,
@@ -400,7 +365,7 @@ class _ProjectDetail extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              Icon(Icons.apartment_outlined, size: 16, color: colors.primary),
+              ConnectsIcon(Icons.apartment_outlined, size: 16, color: colors.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -507,6 +472,18 @@ class _GalleryState extends State<_Gallery> {
     setState(() => _index = (_index + delta + count) % count);
   }
 
+  Future<void> _preview() async {
+    final photos = widget.photos;
+    if (photos.isEmpty) return;
+    final index = await showDialog<int>(
+      context: context,
+      useSafeArea: false,
+      barrierColor: Colors.black,
+      builder: (context) => _PhotoPreview(photos: photos, index: _index),
+    );
+    if (index != null && mounted) setState(() => _index = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final photos = widget.photos;
@@ -522,18 +499,27 @@ class _GalleryState extends State<_Gallery> {
             if (url == null)
               const _PhotoFallback()
             else
-              Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => const _PhotoFallback(),
+              Tooltip(
+                message: 'View photo',
+                child: GestureDetector(
+                  onTap: _preview,
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) =>
+                        const _PhotoFallback(),
+                  ),
+                ),
               ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0x73000000)],
-                  stops: [0.5, 1],
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0x73000000)],
+                    stops: [0.5, 1],
+                  ),
                 ),
               ),
             ),
@@ -602,6 +588,156 @@ class _GalleryState extends State<_Gallery> {
   }
 }
 
+/// Full-screen view of the project photos, shown without cropping.
+class _PhotoPreview extends StatefulWidget {
+  const _PhotoPreview({required this.photos, required this.index});
+
+  final List<String> photos;
+  final int index;
+
+  @override
+  State<_PhotoPreview> createState() => _PhotoPreviewState();
+}
+
+class _PhotoPreviewState extends State<_PhotoPreview> {
+  late final PageController _pages = PageController(initialPage: widget.index);
+  late final List<TransformationController> _zooms = [
+    for (var i = 0; i < widget.photos.length; i++) TransformationController(),
+  ];
+  late int _index = widget.index;
+
+  bool get _zoomed => _zooms[_index].value.getMaxScaleOnAxis() > 1.01;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final zoom in _zooms) {
+      zoom.addListener(_onZoom);
+    }
+  }
+
+  void _onZoom() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    for (final zoom in _zooms) {
+      zoom
+        ..removeListener(_onZoom)
+        ..dispose();
+    }
+    super.dispose();
+  }
+
+  void _close() => Navigator.pop(context, _index);
+
+  void _step(int delta) {
+    final next = _index + delta;
+    if (next < 0 || next >= widget.photos.length) return;
+    _pages.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final many = widget.photos.length > 1;
+    return Material(
+      color: Colors.black,
+      child: SafeArea(
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pages,
+              itemCount: widget.photos.length,
+              physics: _zoomed
+                  ? const NeverScrollableScrollPhysics()
+                  : const PageScrollPhysics(),
+              onPageChanged: (index) {
+                _zooms[_index].value = Matrix4.identity();
+                setState(() => _index = index);
+              },
+              itemBuilder: (context, index) {
+                return InteractiveViewer(
+                  transformationController: _zooms[index],
+                  minScale: 1,
+                  maxScale: 4,
+                  panEnabled: _zooms[index].value.getMaxScaleOnAxis() > 1.01,
+                  child: Center(
+                    child: Image.network(
+                      widget.photos[index],
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stack) =>
+                          const _PhotoFallback(),
+                    ),
+                  ),
+                );
+              },
+            ),
+            Positioned(
+              top: 4,
+              right: 4,
+              child: IconButton(
+                tooltip: 'Close photo',
+                onPressed: _close,
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.45),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const ConnectsIcon(Icons.close),
+              ),
+            ),
+            if (many) ...[
+              Positioned(
+                left: 8,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _GalleryButton(
+                    icon: Icons.chevron_left,
+                    tooltip: 'Previous photo',
+                    onTap: () => _step(-1),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 8,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: _GalleryButton(
+                    icon: Icons.chevron_right,
+                    tooltip: 'Next photo',
+                    onTap: () => _step(1),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 16,
+                child: Text(
+                  '${_index + 1} / ${widget.photos.length}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GalleryButton extends StatelessWidget {
   const _GalleryButton({
     required this.icon,
@@ -626,7 +762,7 @@ class _GalleryButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Icon(icon, size: 18),
+      icon: ConnectsIcon(icon, size: 18),
     );
   }
 }
@@ -674,7 +810,7 @@ class _Note extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: colors.primary),
+              ConnectsIcon(icon!, size: 16, color: colors.primary),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -731,7 +867,7 @@ class _When extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
-            Icon(
+            ConnectsIcon(
               Icons.calendar_today_outlined,
               size: 15,
               color: colors.primary,
@@ -764,14 +900,16 @@ class _When extends StatelessWidget {
 }
 
 class _PhotoFallback extends StatelessWidget {
-  const _PhotoFallback();
+  const _PhotoFallback({this.size = 40});
+
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ColoredBox(
       color: colors.border.withValues(alpha: 0.45),
-      child: Icon(Icons.apartment, size: 40, color: colors.textMuted),
+      child: ConnectsIcon(Icons.apartment, size: size, color: colors.textMuted),
     );
   }
 }
@@ -785,23 +923,26 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!solid) return ConnectsStatusChip(label: label, color: tone);
     final onSolid =
         ThemeData.estimateBrightnessForColor(tone) == Brightness.dark
         ? Colors.white
         : const Color(0xFF1B2B23);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: solid ? tone : tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: solid ? tone : tone.withValues(alpha: 0.45)),
+        color: tone,
+        borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: solid ? onSolid : tone,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: onSolid,
+            height: 1.25,
+          ),
         ),
       ),
     );

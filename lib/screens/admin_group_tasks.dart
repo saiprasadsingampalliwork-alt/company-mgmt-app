@@ -204,80 +204,82 @@ class _AdminGroupTasksState extends State<AdminGroupTasks> {
       importLabel: 'Import tasks',
       onImport: () => importGroupTasks(context),
       child: CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate([
-              ConnectsSearchField(
-                hint: 'Search tasks by title, company, contact...',
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 8),
-              ConnectsFilterBar(
-                label: _filterLabel(),
-                active: _filtered && _search.text.trim().isEmpty,
-                onTap: _openFilters,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Task List',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                ConnectsSearchField(
+                  hint: 'Search tasks by title, company, contact...',
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 8),
+                ConnectsFilterBar(
+                  label: _filterLabel(),
+                  active: _filtered && _search.text.trim().isEmpty,
+                  onTap: _openFilters,
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Task List',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    caption,
-                    style: TextStyle(fontSize: 13, color: colors.textMuted),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ]),
+                    Text(
+                      caption,
+                      style: TextStyle(fontSize: 13, color: colors.textMuted),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ]),
+            ),
           ),
-        ),
-        if (tasks.isEmpty)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            sliver: SliverToBoxAdapter(
-              child: ConnectsCard(
-                child: Text(
-                  widget.tasks.isEmpty
-                      ? 'No tasks available'
-                      : 'No tasks found',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: colors.textSecondary),
+          if (tasks.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverToBoxAdapter(
+                child: ConnectsCard(
+                  child: Text(
+                    widget.tasks.isEmpty
+                        ? 'No tasks available'
+                        : 'No tasks found',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 13, color: colors.textSecondary),
+                  ),
                 ),
               ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  if (index.isOdd) return const SizedBox(height: 8);
+                  final task = tasks[index ~/ 2];
+                  return _TaskCard(
+                    task: task,
+                    project: _projectNameOf(task),
+                    onTap: () => _openTask(task),
+                    actions: AdminWriteBar(
+                      forManager: true,
+                      onEdit: () => editGroupTask(context, task),
+                      onDelete: admin
+                          ? () => deleteGroupTask(context, task)
+                          : null,
+                    ),
+                  );
+                }, childCount: tasks.length * 2 - 1),
+              ),
             ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                if (index.isOdd) return const SizedBox(height: 8);
-                final task = tasks[index ~/ 2];
-                return _TaskCard(
-                  task: task,
-                  project: _projectNameOf(task),
-                  onTap: () => _openTask(task),
-                  actions: AdminWriteBar(
-                    forManager: true,
-                    onEdit: () => editGroupTask(context, task),
-                    onDelete: admin ? () => deleteGroupTask(context, task) : null,
-                  ),
-                );
-              }, childCount: tasks.length * 2 - 1),
-            ),
-          ),
-      ],
+        ],
       ),
     );
   }
@@ -314,75 +316,29 @@ class _TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tone = _statusTone(task.status, colors);
-    return ConnectsCard(
+    return ConnectsRecord(
+      title: task.name,
+      leading: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: colors.soften(tone, 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ConnectsIcon(Icons.task_alt, size: 20, color: tone),
+      ),
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  task.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(label: task.statusLabel, tone: tone),
-            ],
-          ),
-          if (task.phone.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ConnectsPhone(
-              task.phone,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ],
-          if (task.email.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              task.email,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: colors.textSecondary),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  project,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                task.visitDate == null ? '-' : _shortDay(task.visitDate!),
-                style: TextStyle(fontSize: 12, color: colors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            task.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${task.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ],
-      ),
+      tags: [_Pill(label: task.statusLabel, tone: tone)],
+      subtitle: task.phone.isEmpty
+          ? null
+          : ConnectsPhone(task.phone, style: const TextStyle(fontSize: 13)),
+      details: [
+        project,
+        if (task.visitDate != null) _shortDay(task.visitDate!),
+        task.email,
+      ],
+      footer: ConnectsAssignee(task.assignee),
     );
   }
 }
@@ -433,7 +389,7 @@ class _TaskDetail extends StatelessWidget {
                 child: SizedBox(
                   width: 40,
                   height: 40,
-                  child: Icon(
+                  child: ConnectsIcon(
                     Icons.person_outline,
                     size: 20,
                     color: colors.primary,
@@ -461,7 +417,7 @@ class _TaskDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -476,7 +432,11 @@ class _TaskDetail extends StatelessWidget {
           ),
           const _Section('Contact information'),
           _Tile('Name', task.name),
-          _Tile('Phone', task.phone.isEmpty ? '-' : task.phone, dial: task.phone.isNotEmpty),
+          _Tile(
+            'Phone',
+            task.phone.isEmpty ? '-' : task.phone,
+            dial: task.phone.isNotEmpty,
+          ),
           _Tile('Email', email),
           if (task.sourceLabel.isNotEmpty)
             _Tile('Lead Source', task.sourceLabel),
@@ -608,7 +568,7 @@ class _Tile extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: colors.primary),
+                ConnectsIcon(icon!, size: 16, color: colors.primary),
                 const SizedBox(width: 10),
               ],
               Expanded(
@@ -657,22 +617,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 
@@ -740,7 +685,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             FilterOption('In Progress', 'in_progress'),
             FilterOption('Site Visit', 'site_visit'),
             FilterOption('Family Visit', 'family_visit'),
-            FilterOption('Perfect F. Visit', 'perfect_family_visit'),
+            FilterOption('Perfect Family Visit', 'perfect_family_visit'),
             FilterOption('Completed', 'completed'),
             FilterOption('Rejected', 'rejected'),
           ],
@@ -814,7 +759,7 @@ String _statusName(String id) {
     'in_progress' => 'In Progress',
     'site_visit' => 'Site Visit',
     'family_visit' => 'Family Visit',
-    'perfect_family_visit' => 'Perfect F. Visit',
+    'perfect_family_visit' => 'Perfect Family Visit',
     'completed' => 'Completed',
     'rejected' => 'Rejected',
     _ => 'All status',

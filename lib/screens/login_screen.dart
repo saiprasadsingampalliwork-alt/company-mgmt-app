@@ -88,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: IconButton(
                 tooltip: 'Back',
                 onPressed: widget.onBack,
-                icon: Icon(Icons.arrow_back, color: colors.textPrimary),
+                icon: ConnectsIcon(Icons.arrow_back, color: colors.textPrimary),
               ),
             ),
             Center(
@@ -154,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     suffix: IconButton(
                       tooltip: _obscure ? 'Show password' : 'Hide password',
                       onPressed: () => setState(() => _obscure = !_obscure),
-                      icon: Icon(
+                      icon: ConnectsIcon(
                         _obscure
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
@@ -178,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline, size: 16, color: colors.textMuted),
+                  ConnectsIcon(Icons.info_outline, size: 16, color: colors.textMuted),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

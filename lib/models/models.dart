@@ -15,8 +15,7 @@ enum AppSection {
     'Conversion Analytics',
   ),
   activity('Activity Logs', Icons.receipt_long_outlined, 'Activity Logs'),
-  reports('Reports', Icons.assessment_outlined, 'Reports'),
-  settings('Settings', Icons.settings_outlined, 'Settings');
+  reports('Reports', Icons.assessment_outlined, 'Reports');
 
   const AppSection(this.title, this.icon, this.menuLabel);
 

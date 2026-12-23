@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/app_model.dart';
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
 class ConnectsSectionLabel extends StatelessWidget {
   const ConnectsSectionLabel(this.text, {super.key});
@@ -69,7 +70,7 @@ class ConnectsSoftIcon extends StatelessWidget {
     super.key,
     required this.icon,
     required this.color,
-    this.size = 34,
+    this.size = 40,
   });
 
   final IconData icon;
@@ -86,7 +87,9 @@ class ConnectsSoftIcon extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: Icon(icon, size: size * 0.5, color: color),
+        child: Center(
+          child: ConnectsIcon(icon, size: size * 0.7, color: color),
+        ),
       ),
     );
   }

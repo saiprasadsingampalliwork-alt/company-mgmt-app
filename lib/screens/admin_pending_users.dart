@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/admin_snapshot.dart';
 import '../theme/connects_theme.dart';
 import '../utils/format.dart';
+import '../widgets/connects_phone.dart';
 import 'admin_record_forms.dart';
 
 /// Accounts waiting on `GET /auth/users/pending/`.
@@ -65,7 +66,7 @@ class AdminPendingUsers extends StatelessWidget {
                       color: colors.success.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
+                    child: ConnectsIcon(
                       Icons.check_rounded,
                       size: 32,
                       color: colors.success,
@@ -94,6 +95,7 @@ class AdminPendingUsers extends StatelessWidget {
                   _PendingCard(
                     person: people[index],
                     actions: AdminWriteBar(
+                      inline: true,
                       onApprove: people[index].recordId == null
                           ? null
                           : () => approveUser(context, people[index]),
@@ -154,125 +156,63 @@ class _PendingCard extends StatelessWidget {
     final colors = context.colors;
     final name = person.name.isEmpty ? 'Unnamed' : person.name;
     final created = person.createdAt?.toLocal();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E8),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF3E2A8)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final designation = person.designation.trim() == '-'
+        ? ''
+        : person.designation.trim();
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
+      tags: [
+        if (person.role.isNotEmpty)
+          ConnectsStatusChip(
+            label: person.role,
+            color: _roleColor(colors, person.role),
+          ),
+      ],
+      subtitle: designation.isEmpty && person.phone.isEmpty
+          ? null
+          : ConnectsInline(
               children: [
-                ConnectsSoftIcon(
-                  icon: Icons.person_outline,
-                  color: colors.primary,
-                  size: 44,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: [
-                          if (person.role.isNotEmpty)
-                            ConnectsStatusChip(
-                              label: person.role,
-                              color: _roleColor(colors, person.role),
-                            ),
-                          ConnectsStatusChip(
-                            label: 'Pending Approval',
-                            color: const Color(0xFFA16207),
-                          ),
-                          if (!person.active)
-                            ConnectsStatusChip(
-                              label: 'Inactive',
-                              color: colors.danger,
-                            ),
-                        ],
-                      ),
-                      if (person.username.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          '@${person.username}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ],
+                if (designation.isNotEmpty)
+                  Flexible(
+                    child: Text(
+                      designation,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
+                if (person.phone.isNotEmpty)
+                  ConnectsPhone(
+                    person.phone,
+                    style: const TextStyle(fontSize: 13),
+                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            if (person.email.isNotEmpty)
-              _Fact(icon: Icons.mail_outline, text: person.email),
-            if (person.phone.isNotEmpty)
-              _Fact(icon: Icons.phone_outlined, text: person.phone),
-            if (person.designation.isNotEmpty)
-              _Fact(icon: Icons.badge_outlined, text: person.designation),
-            if (person.joiningDate != null)
-              _Fact(
-                icon: Icons.calendar_today_outlined,
-                text: 'Joining: ${formatFullDate(person.joiningDate!)}',
-              ),
-            if (person.company.isNotEmpty)
-              _Fact(
-                icon: Icons.apartment_outlined,
-                text: 'Company: ${person.company}',
-              ),
-            if (created != null)
-              _Fact(
-                icon: Icons.calendar_today_outlined,
-                text: 'Created: ${formatFullDate(created)}',
-              ),
-            ?actions,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      details: [
+        if (person.username.isNotEmpty) '@${person.username}',
+        person.email,
+        person.company,
+        if (person.joiningDate != null)
+          'Joining ${formatFullDate(person.joiningDate!)}',
+        if (created != null) 'Created ${formatFullDate(created)}',
+      ],
+      footer: Row(
         children: [
-          Icon(icon, size: 16, color: colors.textMuted),
-          const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 13, height: 1.35),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                const ConnectsStatusChip(
+                  label: 'Pending Approval',
+                  color: Color(0xFFA16207),
+                ),
+                if (!person.active)
+                  ConnectsStatusChip(label: 'Inactive', color: colors.danger),
+              ],
             ),
           ),
+          if (actions != null) ...[const SizedBox(width: 8), actions!],
         ],
       ),
     );

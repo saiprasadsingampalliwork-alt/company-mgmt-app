@@ -218,7 +218,7 @@ class _RangeButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.calendar_today_outlined,
                   size: 16,
                   color: colors.textSecondary,
@@ -297,7 +297,7 @@ class _MetricCard extends StatelessWidget {
             child: SizedBox(
               width: 36,
               height: 36,
-              child: Icon(icon, size: 18, color: color),
+              child: ConnectsIcon(icon, size: 18, color: color),
             ),
           ),
         ],

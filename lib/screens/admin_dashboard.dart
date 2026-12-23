@@ -50,8 +50,10 @@ class AdminDashboard extends StatelessWidget {
               'Some feeds did not load. The figures below are the ones that did.',
             ),
           ),
+        const ConnectsGreeting(),
+        const ConnectsGroupLabel('Eswari Group'),
         ConnectsGrid(
-          gap: 10,
+          gap: 8,
           children: [
             _Kpi(
               label: 'Eswari Group Leads',
@@ -84,15 +86,19 @@ class AdminDashboard extends StatelessWidget {
               destination: 'group-projects',
             ),
             _Kpi(
-              label: 'Pending Leaves',
-              value: _commas(data.pendingLeaves),
-              note: data.pendingLeaves > 0
-                  ? 'Requires attention'
-                  : 'No pending',
-              color: colors.warning,
-              icon: Icons.event_busy_outlined,
-              destination: 'common-leaves',
+              label: 'Conversion Rate',
+              value: '$rate%',
+              note: data.groupLeadCount > 0 ? 'Based on tasks' : 'No data',
+              color: colors.success,
+              icon: Icons.trending_up,
+              destination: 'group-activity',
             ),
+          ],
+        ),
+        const ConnectsGroupLabel('People'),
+        ConnectsGrid(
+          gap: 8,
+          children: [
             _Kpi(
               label: 'Team Members',
               value: _commas(team),
@@ -102,13 +108,21 @@ class AdminDashboard extends StatelessWidget {
               destination: 'system-employees',
             ),
             _Kpi(
-              label: 'Conversion Rate',
-              value: '$rate%',
-              note: data.groupLeadCount > 0 ? 'Based on tasks' : 'No data',
-              color: colors.success,
-              icon: Icons.trending_up,
-              destination: 'group-activity',
+              label: 'Pending Leaves',
+              value: _commas(data.pendingLeaves),
+              note: data.pendingLeaves > 0
+                  ? 'Requires attention'
+                  : 'No pending',
+              color: colors.warning,
+              icon: Icons.event_busy_outlined,
+              destination: 'common-leaves',
             ),
+          ],
+        ),
+        const ConnectsGroupLabel('ASE Technologies'),
+        ConnectsGrid(
+          gap: 8,
+          children: [
             _Kpi(
               label: 'ASE Leads',
               value: _commas(data.aseLeadCount),
@@ -127,20 +141,12 @@ class AdminDashboard extends StatelessWidget {
               icon: Icons.phone_outlined,
               destination: 'ase-calls',
             ),
-            _Kpi(
-              label: 'Capital Tasks',
-              value: _commas(data.capitalTaskCount),
-              note: data.capitalTasks.isEmpty
-                  ? (data.capitalTaskCount > 0
-                        ? 'All tasks'
-                        : 'No active tasks')
-                  : capitalInProgress > 0
-                  ? '${_commas(capitalInProgress)} in progress'
-                  : 'No active tasks',
-              color: colors.accent,
-              icon: Icons.task_alt_outlined,
-              destination: 'capital-tasks',
-            ),
+          ],
+        ),
+        const ConnectsGroupLabel('Eswari Capital'),
+        ConnectsGrid(
+          gap: 8,
+          children: [
             _Kpi(
               label: 'Capital Loans',
               value: _commas(data.loanCount),
@@ -164,6 +170,20 @@ class AdminDashboard extends StatelessWidget {
               color: colors.primary,
               icon: Icons.work_outline,
               destination: 'capital-services',
+            ),
+            _Kpi(
+              label: 'Capital Tasks',
+              value: _commas(data.capitalTaskCount),
+              note: data.capitalTasks.isEmpty
+                  ? (data.capitalTaskCount > 0
+                        ? 'All tasks'
+                        : 'No active tasks')
+                  : capitalInProgress > 0
+                  ? '${_commas(capitalInProgress)} in progress'
+                  : 'No active tasks',
+              color: colors.accent,
+              icon: Icons.task_alt_outlined,
+              destination: 'capital-tasks',
             ),
           ],
         ),
@@ -284,52 +304,64 @@ class _Kpi extends StatelessWidget {
     final colors = context.colors;
     return ConnectsCard(
       onTap: () => AppScope.of(context).openAdmin(destination),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
+          Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.soften(color, 0.12),
+                  borderRadius: BorderRadius.circular(7),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  value,
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: ConnectsIcon(icon, size: 13, color: color),
+                ),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.6,
-                    height: 1,
-                    color: colors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                  height: 1.1,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
                   note,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, color: colors.textMuted),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.soften(color, 0.14),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SizedBox(
-              width: 36,
-              height: 36,
-              child: Icon(icon, size: 18, color: color),
-            ),
+              ),
+            ],
           ),
         ],
       ),
@@ -352,38 +384,27 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return ConnectsCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.soften(color, 0.14),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: Icon(icon, size: 16, color: color),
-                ),
-              ),
+              ConnectsIcon(icon, size: 16, color: color),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           child,
         ],
       ),
@@ -478,41 +499,43 @@ class _DonutChart extends StatelessWidget {
     final colors = context.colors;
     final total = slices.fold<int>(0, (sum, slice) => sum + slice.value);
     final single = slices.length == 1;
-    return Column(
+    return Row(
       children: [
         SizedBox(
-          width: 168,
-          height: 168,
+          width: 116,
+          height: 116,
           child: Stack(
             alignment: Alignment.center,
             children: [
               CustomPaint(
-                size: const Size.square(168),
+                size: const Size.square(116),
                 painter: _DonutPainter(slices: slices, filled: single),
               ),
               Padding(
-                padding: EdgeInsets.all(single ? 28 : 46),
+                padding: EdgeInsets.all(single ? 18 : 26),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _commas(single ? slices.first.value : total),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.4,
-                        color: single ? Colors.white : colors.textPrimary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _commas(single ? slices.first.value : total),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.4,
+                          color: single ? Colors.white : colors.textPrimary,
+                        ),
                       ),
                     ),
                     Text(
                       single ? slices.first.label : 'Total',
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10,
                         color: single ? Colors.white : colors.textMuted,
                       ),
                     ),
@@ -522,23 +545,17 @@ class _DonutChart extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        for (var index = 0; index < slices.length; index += 2) ...[
-          if (index > 0) const SizedBox(height: 8),
-          Row(
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
             children: [
-              Expanded(
-                child: _LegendTile(slice: slices[index], total: total),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: index + 1 < slices.length
-                    ? _LegendTile(slice: slices[index + 1], total: total)
-                    : const SizedBox.shrink(),
-              ),
+              for (var index = 0; index < slices.length; index++) ...[
+                if (index > 0) const SizedBox(height: 7),
+                _LegendTile(slice: slices[index], total: total),
+              ],
             ],
           ),
-        ],
+        ),
       ],
     );
   }
@@ -557,33 +574,38 @@ class _LegendTile extends StatelessWidget {
     return Row(
       children: [
         DecoratedBox(
-          decoration: BoxDecoration(
-            color: slice.color,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const SizedBox(width: 28, height: 28),
+          decoration: BoxDecoration(color: slice.color, shape: BoxShape.circle),
+          child: const SizedBox(width: 8, height: 8),
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                slice.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                '${_commas(slice.value)} ($percent%)',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: colors.textMuted),
-              ),
-            ],
+          child: Text(
+            slice.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          _commas(slice.value),
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: colors.textPrimary,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        SizedBox(
+          width: 38,
+          child: Text(
+            '$percent%',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontSize: 11.5,
+              color: colors.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],
@@ -610,7 +632,7 @@ class _DonutPainter extends CustomPainter {
       );
       return;
     }
-    const stroke = 28.0;
+    final stroke = size.width * 0.15;
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -883,7 +905,7 @@ class _Reminders extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.notifications_off_outlined,
                   size: 28,
                   color: colors.textMuted,
@@ -976,7 +998,7 @@ class _ReminderGroup extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 16, color: color),
+            ConnectsIcon(icon, size: 16, color: color),
             const SizedBox(width: 6),
             Text(
               label,
@@ -1201,7 +1223,7 @@ class _BirthdaysState extends State<_Birthdays> {
               onPressed: () => setState(() {
                 _month = DateTime(_month.year, _month.month - 1);
               }),
-              icon: const Icon(Icons.chevron_left, size: 20),
+              icon: const ConnectsIcon(Icons.chevron_left, size: 20),
             ),
             Expanded(
               child: Text(
@@ -1219,7 +1241,7 @@ class _BirthdaysState extends State<_Birthdays> {
               onPressed: () => setState(() {
                 _month = DateTime(_month.year, _month.month + 1);
               }),
-              icon: const Icon(Icons.chevron_right, size: 20),
+              icon: const ConnectsIcon(Icons.chevron_right, size: 20),
             ),
           ],
         ),
@@ -1231,7 +1253,7 @@ class _BirthdaysState extends State<_Birthdays> {
             padding: const EdgeInsets.only(bottom: 6),
             child: Column(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.card_giftcard_outlined,
                   size: 28,
                   color: colors.textMuted,

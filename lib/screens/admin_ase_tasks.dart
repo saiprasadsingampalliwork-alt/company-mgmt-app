@@ -404,121 +404,53 @@ class _TaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tone = _statusTone(task.status, colors);
-    return ConnectsCard(
-      onTap: onTap,
-      padding: EdgeInsets.zero,
-      actions: actions,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 4, color: tone),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              task.title.isEmpty ? 'Task' : task.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (task.company.isNotEmpty)
-                              Text(
-                                task.company,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            if (task.type.isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                task.typeLabel,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                            if (task.shortAssignee.isNotEmpty) ...[
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.person_outline,
-                                    size: 14,
-                                    color: colors.textMuted,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      task.shortAssignee,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          _Pill(label: task.statusLabel, color: tone),
-                          if (task.priority.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            _Pill(
-                              label: task.priorityLabel,
-                              color: _priorityTone(task.priority, colors),
-                              dot: false,
-                            ),
-                          ],
-                          if (task.due != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              _dayName(task.due!),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: _overdue(task)
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: _overdue(task)
-                                    ? colors.danger
-                                    : colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+    final overdue = _overdue(task);
+    return ConnectsRecord(
+      title: task.title.isEmpty ? 'Task' : task.title,
+      leading: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: tone.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
         ),
+        child: ConnectsIcon(Icons.task_alt, size: 20, color: tone),
       ),
+      onTap: onTap,
+      actions: actions,
+      tags: [
+        _Pill(label: task.statusLabel, color: tone),
+        if (task.priority.isNotEmpty)
+          _Pill(
+            label: task.priorityLabel,
+            color: _priorityTone(task.priority, colors),
+            dot: false,
+          ),
+      ],
+      subtitle: task.due == null && task.company.isEmpty
+          ? null
+          : ConnectsInline(
+              children: [
+                if (task.due != null)
+                  Text(
+                    _dayName(task.due!),
+                    style: TextStyle(
+                      fontWeight: overdue ? FontWeight.w700 : FontWeight.w500,
+                      color: overdue ? colors.danger : null,
+                    ),
+                  ),
+                if (task.company.isNotEmpty)
+                  Text(
+                    task.company,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            ),
+      details: [if (task.type.isNotEmpty) task.typeLabel, task.contact],
+      footer: task.shortAssignee.isEmpty
+          ? null
+          : ConnectsAssignee(task.shortAssignee),
     );
   }
 }
@@ -543,36 +475,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.colors.soften(color),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (dot) ...[
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: color, dot: dot);
   }
 }
 
@@ -688,7 +591,7 @@ class _TaskDetail extends StatelessWidget {
                     tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const ConnectsIcon(Icons.close, size: 20),
                   ),
                 ],
               ),
@@ -1029,7 +932,7 @@ class _DateFilter extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
                     children: [
-                      Icon(
+                      ConnectsIcon(
                         Icons.date_range_outlined,
                         size: 18,
                         color: chosen ? colors.primary : colors.textSecondary,
@@ -1052,7 +955,7 @@ class _DateFilter extends StatelessWidget {
                           tooltip: 'Clear date',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => onChanged(null, null),
-                          icon: Icon(
+                          icon: ConnectsIcon(
                             Icons.close,
                             size: 16,
                             color: colors.textSecondary,

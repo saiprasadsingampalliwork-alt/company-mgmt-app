@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/connects_colors.dart';
 import 'connects_card.dart';
+import 'connects_icon.dart';
 
 class ConnectsStatPill extends StatelessWidget {
   const ConnectsStatPill({
@@ -29,7 +30,7 @@ class ConnectsStatPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: color),
+          ConnectsIcon(icon, size: 20, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -58,7 +59,7 @@ class ConnectsStatPill extends StatelessWidget {
               ],
             ),
           ),
-          if (selected) Icon(Icons.check, size: 16, color: color),
+          if (selected) ConnectsIcon(Icons.check, size: 16, color: color),
         ],
       ),
     );

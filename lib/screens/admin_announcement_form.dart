@@ -134,7 +134,7 @@ class _AnnouncementFormState extends State<_AnnouncementForm> {
                     tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const ConnectsIcon(Icons.close, size: 20),
                   ),
                 ],
               ),

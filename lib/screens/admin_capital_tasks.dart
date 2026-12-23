@@ -274,88 +274,34 @@ class _TaskCard extends StatelessWidget {
         : task.serviceName.isNotEmpty
         ? 'Service · ${task.serviceName}'
         : '';
-    return ConnectsCard(
+    final tone = _statusTone(task.status, colors);
+    return ConnectsRecord(
+      title: task.title.isEmpty ? 'Untitled' : task.title,
+      leading: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: tone.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: ConnectsIcon(Icons.task_alt, size: 20, color: tone),
+      ),
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  task.title.isEmpty ? 'Untitled' : task.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(
-                label: task.statusLabel,
-                tone: _statusTone(task.status, colors),
-              ),
-            ],
-          ),
-          if (task.description.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
+      tags: [_Pill(label: task.statusLabel, tone: tone)],
+      subtitle: task.description.isEmpty
+          ? null
+          : Text(
               task.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: colors.textSecondary),
-            ),
-          ],
-          if (task.priorityLabel.isNotEmpty || due.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                if (task.priorityLabel.isNotEmpty)
-                  _Pill(
-                    label: task.priorityLabel,
-                    tone: _priorityTone(task.priority, colors),
-                  ),
-                if (due.isNotEmpty) ...[
-                  if (task.priorityLabel.isNotEmpty) const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      due,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-          if (link.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              link,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: colors.textSecondary),
             ),
-          ],
-          const SizedBox(height: 6),
-          Text(
-            task.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${task.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ],
-      ),
+      details: [
+        task.priorityLabel.isEmpty ? null : '${task.priorityLabel} priority',
+        due,
+        link,
+      ],
+      footer: ConnectsAssignee(task.assignee),
     );
   }
 }
@@ -404,7 +350,7 @@ class _TaskDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -570,22 +516,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 

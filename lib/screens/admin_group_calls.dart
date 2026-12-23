@@ -440,82 +440,23 @@ class _CallCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tone = _statusTone(call.status, colors);
-    return ConnectsCard(
+    final name = call.name.trim().isEmpty ? 'Unknown caller' : call.name.trim();
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: call.phone.isEmpty
-                    ? const Text(
-                        'No phone',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    : ConnectsPhone(
-                        call.phone,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(label: call.statusLabel, tone: tone),
-            ],
-          ),
-          if (call.name.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Name: ',
-                    style: TextStyle(fontSize: 13, color: colors.textMuted),
-                  ),
-                  TextSpan(
-                    text: call.name,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-          if (call.converted) ...[
-            const SizedBox(height: 6),
-            _Pill(label: 'Lead', tone: colors.primary),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  call.assignee.trim().isEmpty
-                      ? 'Unassigned'
-                      : 'Assigned ${call.assignee}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _lastCall(call.calledAt),
-                style: TextStyle(fontSize: 12, color: colors.textMuted),
-              ),
-            ],
-          ),
-        ],
-      ),
+      tags: [
+        _Pill(label: call.statusLabel, tone: tone),
+        if (call.converted) _Pill(label: 'Lead', tone: colors.primary),
+      ],
+      subtitle: call.phone.isEmpty
+          ? const Text('No phone')
+          : ConnectsPhone(call.phone, style: const TextStyle(fontSize: 13)),
+      details: [
+        call.calledAt == null ? 'Not called yet' : 'Called ${_lastCall(call.calledAt)}',
+      ],
+      footer: ConnectsAssignee(call.assignee),
     );
   }
 }
@@ -572,7 +513,7 @@ class _CallDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -655,18 +596,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: tone),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 

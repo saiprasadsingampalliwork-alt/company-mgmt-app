@@ -439,7 +439,7 @@ class _Lines extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: color),
+              ConnectsIcon(icon, size: 16, color: color),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1178,7 +1178,7 @@ class _Schedules extends StatelessWidget {
           ConnectsCard(
             child: Column(
               children: [
-                Icon(Icons.mail_outline, size: 28, color: colors.textMuted),
+                ConnectsIcon(Icons.mail_outline, size: 28, color: colors.textMuted),
                 const SizedBox(height: 8),
                 Text(
                   'No report schedules configured yet.',

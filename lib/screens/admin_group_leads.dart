@@ -338,10 +338,9 @@ class _AdminGroupLeadsState extends State<AdminGroupLeads> {
                     forStaff: true,
                     onEdit: () => editGroupLead(context, lead),
                     convertLabel: 'Convert to task',
-                    onConvert: !lead.converted &&
-                            (admin || !signedInManager(context))
-                        ? () => convertGroupLead(context, lead)
-                        : null,
+                    onConvert: lead.converted
+                        ? null
+                        : () => convertGroupLead(context, lead),
                     onDelete: admin ? () => deleteGroupLead(context, lead) : null,
                   ),
                 );
@@ -392,7 +391,7 @@ class _Stat extends StatelessWidget {
     final colors = context.colors;
     return ConnectsCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(10, 12, 10, 12),
+      padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
       color: selected ? colors.primary.withValues(alpha: 0.08) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,7 +413,7 @@ class _Stat extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
               color: valueColor ?? colors.textPrimary,
             ),
@@ -441,90 +440,24 @@ class _LeadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tone = _statusTone(lead.status, colors);
-    return ConnectsCard(
+    final name = lead.name.isEmpty ? 'Lead' : lead.name;
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      tags: [
+        ConnectsStatusChip(label: lead.statusLabel, color: _statusTone(lead.status, colors)),
+        if (lead.converted) ConnectsStatusChip(label: 'Task', color: colors.primary),
+      ],
+      subtitle: ConnectsInline(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      lead.name.isEmpty ? 'Lead' : lead.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      lead.sourceShort,
-                      style: TextStyle(fontSize: 12, color: colors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(label: lead.statusLabel, tone: tone),
-              if (lead.converted) ...[
-                const SizedBox(width: 6),
-                _Pill(label: 'Task', tone: colors.primary),
-              ],
-            ],
-          ),
-          if (lead.phone.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ConnectsPhone(
-              lead.phone,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ],
-          if (lead.email.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              lead.email,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: colors.textSecondary),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  projects,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                lead.budgetLabel,
-                style: TextStyle(fontSize: 12, color: colors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            lead.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${lead.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
+          Text(lead.sourceShort),
+          if (lead.phone.isNotEmpty) ConnectsPhone(lead.phone, style: const TextStyle(fontSize: 13)),
         ],
       ),
+      details: [projects, lead.budgetDetail, lead.email],
+      footer: ConnectsAssignee(lead.assignee),
     );
   }
 }
@@ -578,7 +511,7 @@ class _LeadDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -695,22 +628,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 
@@ -924,7 +842,7 @@ class _DateFilter extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
                     children: [
-                      Icon(
+                      ConnectsIcon(
                         Icons.date_range_outlined,
                         size: 18,
                         color: chosen ? colors.primary : colors.textSecondary,
@@ -947,7 +865,7 @@ class _DateFilter extends StatelessWidget {
                           tooltip: 'Clear date',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => onChanged(null, null),
-                          icon: Icon(
+                          icon: ConnectsIcon(
                             Icons.close,
                             size: 16,
                             color: colors.textSecondary,

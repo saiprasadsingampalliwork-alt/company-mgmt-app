@@ -166,6 +166,70 @@ class _AdminGroupReportsState extends State<AdminGroupReports> {
     return rows;
   }
 
+  List<Widget> _filterFields(VoidCallback refresh) {
+    void update(VoidCallback change) {
+      setState(change);
+      refresh();
+    }
+
+    return [
+      ConnectsSelectField(
+        label: 'Team member',
+        value: _member?.name ?? '',
+        placeholder: 'All team members',
+        options: [
+          'All team members',
+          for (final person in _staff) person.name,
+        ],
+        onChanged: (name) {
+          final match = _staff.where((person) => person.name == name);
+          update(() => _memberId = match.isEmpty ? null : match.first.recordId);
+        },
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          Expanded(
+            child: ConnectsSelectField(
+              label: 'Month',
+              value: monthNames[_month - 1],
+              options: monthNames,
+              onChanged: (name) {
+                final index = monthNames.indexOf(name);
+                if (index < 0) return;
+                update(() => _month = index + 1);
+              },
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ConnectsSelectField(
+              label: 'Year',
+              value: '$_year',
+              options: [
+                for (final year in [_year - 1, _year, _year + 1]) '$year',
+              ],
+              onChanged: (value) {
+                final year = int.tryParse(value);
+                if (year == null) return;
+                update(() => _year = year);
+              },
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      _DateRange(
+        from: _from,
+        to: _to,
+        onChanged: (from, to) => update(() {
+          _from = from;
+          _to = to;
+        }),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -184,69 +248,13 @@ class _AdminGroupReportsState extends State<AdminGroupReports> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        ConnectsCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Filters',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              ConnectsSelectField(
-                label: 'Team member',
-                value: member?.name ?? '',
-                placeholder: 'All team members',
-                options: [
-                  'All team members',
-                  for (final person in _staff) person.name,
-                ],
-                onChanged: (name) {
-                  if (name == 'All team members') {
-                    setState(() => _memberId = null);
-                    return;
-                  }
-                  final match = _staff.where((person) => person.name == name);
-                  setState(() {
-                    _memberId = match.isEmpty ? null : match.first.recordId;
-                  });
-                },
-              ),
-              const SizedBox(height: 10),
-              ConnectsSelectField(
-                label: 'Month',
-                value: monthNames[_month - 1],
-                options: monthNames,
-                onChanged: (name) {
-                  final index = monthNames.indexOf(name);
-                  if (index < 0) return;
-                  setState(() => _month = index + 1);
-                },
-              ),
-              const SizedBox(height: 10),
-              ConnectsSelectField(
-                label: 'Year',
-                value: '$_year',
-                options: [
-                  for (final year in [_year - 1, _year, _year + 1]) '$year',
-                ],
-                onChanged: (value) {
-                  final year = int.tryParse(value);
-                  if (year == null) return;
-                  setState(() => _year = year);
-                },
-              ),
-              const SizedBox(height: 10),
-              _DateRange(
-                from: _from,
-                to: _to,
-                onChanged: (from, to) => setState(() {
-                  _from = from;
-                  _to = to;
-                }),
-              ),
-            ],
-          ),
+        ConnectsFilterBar(
+          label: [
+            member?.name ?? 'All team members',
+            '${monthShort[_month - 1]} $_year',
+            if (_from != null && _to != null) _rangeLabel(_from!, _to!),
+          ].join(' · '),
+          onTap: () => showLiveFilterSheet(context, _filterFields),
         ),
         const SizedBox(height: 12),
         Row(
@@ -924,7 +932,7 @@ class _DateRange extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12),
                 child: Row(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.date_range_outlined,
                       size: 18,
                       color: chosen ? colors.primary : colors.textSecondary,
@@ -947,7 +955,7 @@ class _DateRange extends StatelessWidget {
                         tooltip: 'Clear date',
                         visualDensity: VisualDensity.compact,
                         onPressed: () => onChanged(null, null),
-                        icon: Icon(
+                        icon: ConnectsIcon(
                           Icons.close,
                           size: 16,
                           color: colors.textSecondary,
@@ -965,6 +973,10 @@ class _DateRange extends StatelessWidget {
     );
   }
 }
+
+String _rangeLabel(DateTime from, DateTime to) => _same(from, to)
+    ? _named(from)
+    : '${_named(from)} – ${_named(to)}';
 
 String _countWord(int count, String one, String many) {
   return '$count ${count == 1 ? one : many}';

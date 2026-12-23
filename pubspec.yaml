@@ -14,6 +14,7 @@ dependencies:
   http: ^1.2.2
   url_launcher: ^6.3.3
   excel: ^4.0.6
+  lottie: ^3.3.0
 
 dev_dependencies:
   flutter_test:
@@ -24,6 +25,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/connects_logo.png
+    - assets/icons/
   fonts:
     - family: Plus Jakarta Sans
       fonts:

@@ -412,7 +412,7 @@ class _ImageRow extends StatelessWidget {
               width: size,
               height: size,
               child: url.isEmpty
-                  ? Icon(
+                  ? ConnectsIcon(
                       Icons.image_outlined,
                       color: colors.textMuted,
                       size: size * 0.4,
@@ -420,7 +420,7 @@ class _ImageRow extends StatelessWidget {
                   : Image.network(
                       url,
                       fit: BoxFit.contain,
-                      errorBuilder: (context, error, stack) => Icon(
+                      errorBuilder: (context, error, stack) => ConnectsIcon(
                         Icons.image_outlined,
                         color: colors.textMuted,
                         size: size * 0.4,
@@ -625,7 +625,7 @@ class _Mark extends StatelessWidget {
           width: size,
           height: size,
           child: url.isEmpty
-              ? Icon(
+              ? ConnectsIcon(
                   Icons.apartment_outlined,
                   size: size * 0.4,
                   color: colors.textMuted,
@@ -633,7 +633,7 @@ class _Mark extends StatelessWidget {
               : Image.network(
                   url,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stack) => Icon(
+                  errorBuilder: (context, error, stack) => ConnectsIcon(
                     Icons.apartment_outlined,
                     size: size * 0.4,
                     color: colors.textMuted,

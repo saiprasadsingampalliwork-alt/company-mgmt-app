@@ -519,98 +519,45 @@ class _LeadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final tone = _statusTone(lead.status);
-    return ConnectsCard(
+    final contact = _showContact(lead);
+    final phone = lead.phone.isNotEmpty;
+    return ConnectsRecord(
+      title: lead.title,
+      avatar: lead.title,
       onTap: onTap,
-      padding: EdgeInsets.zero,
       actions: actions,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 4, color: tone),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              lead.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+      tags: [
+        _Pill(label: lead.statusLabel, color: tone),
+        if (lead.priority.isNotEmpty)
+          _Pill(
+            label: lead.priorityLabel,
+            color: _priorityTone(lead.priority, colors),
+            dot: false,
+          ),
+      ],
+      subtitle: contact || phone
+          ? ConnectsInline(
+              children: [
+                if (contact)
+                  phone
+                      ? Flexible(
+                          child: Text(
+                            lead.contact,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(width: 8),
-                          _Pill(label: lead.statusLabel, color: tone),
-                        ],
-                      ),
-                      if (_showContact(lead))
-                        Text(
+                        )
+                      : Text(
                           lead.contact,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                          ),
                         ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          if (lead.phone.isNotEmpty) ...[
-                            Icon(
-                              Icons.phone_outlined,
-                              size: 13,
-                              color: colors.textMuted,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: ConnectsPhone(
-                                lead.phone,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          ],
-                          if (lead.priority.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            _Pill(
-                              label: lead.priorityLabel,
-                              color: _priorityTone(lead.priority, colors),
-                              dot: false,
-                            ),
-                          ],
-                        ],
-                      ),
-                      if (lead.services.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          lead.services.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+                if (phone)
+                  ConnectsPhone(lead.phone, style: const TextStyle(fontSize: 13)),
+              ],
+            )
+          : null,
+      details: [lead.services.join(' · ')],
     );
   }
 }
@@ -630,35 +577,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (dot) ...[
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: color, dot: dot);
   }
 }
 
@@ -802,7 +721,7 @@ class _LeadDetailState extends State<_LeadDetail> {
                     tooltip: 'Close',
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, size: 20),
+                    icon: const ConnectsIcon(Icons.close, size: 20),
                   ),
                 ],
               ),
@@ -1005,7 +924,7 @@ class _ContactLine extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
             children: [
-              Icon(icon, size: 16, color: colors.primary),
+              ConnectsIcon(icon, size: 16, color: colors.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1295,7 +1214,7 @@ class _DateFilter extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
                     children: [
-                      Icon(
+                      ConnectsIcon(
                         Icons.date_range_outlined,
                         size: 18,
                         color: chosen ? colors.primary : colors.textSecondary,
@@ -1318,7 +1237,7 @@ class _DateFilter extends StatelessWidget {
                           tooltip: 'Clear date',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => onChanged(null, null),
-                          icon: Icon(
+                          icon: ConnectsIcon(
                             Icons.close,
                             size: 16,
                             color: colors.textSecondary,

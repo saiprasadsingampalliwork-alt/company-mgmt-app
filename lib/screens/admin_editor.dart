@@ -319,7 +319,7 @@ class _AdminEditorState extends State<_AdminEditor> {
                       IconButton(
                         tooltip: 'Close',
                         onPressed: _saving ? null : () => Navigator.pop(context),
-                        icon: const Icon(Icons.close),
+                        icon: const ConnectsIcon(Icons.close),
                       ),
                     ],
                   ),
@@ -578,7 +578,7 @@ class _SelectField extends StatelessWidget {
                       style: const TextStyle(fontSize: 14),
                     ),
                   ),
-                  Icon(Icons.expand_more, color: colors.textMuted),
+                  ConnectsIcon(Icons.expand_more, color: colors.textMuted),
                 ],
               ),
             ),
@@ -724,45 +724,63 @@ class AdminCreateFab extends StatelessWidget {
         : admin;
     if (!visible) return child;
     final colors = context.colors;
+    final bottom = 16 + MediaQuery.viewPaddingOf(context).bottom;
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
+    final inBar = onImport != null && ConnectsBarAction.available(context);
     return Stack(
       children: [
-        child,
-        if (onImport != null)
+        if (inBar)
+          ConnectsBarAction(
+            tooltip: importLabel ?? 'Import',
+            icon: Icons.upload_file_outlined,
+            onPressed: onImport!,
+            child: child,
+          )
+        else
+          child,
+        if (onImport != null && !inBar)
           Positioned(
-            right: 96,
-            bottom: 80,
-            child: Material(
-              color: colors.surface,
-              elevation: 3,
-              shape: const CircleBorder(),
-              child: _CircleAction(
-                tooltip: importLabel ?? 'Import',
-                icon: Icons.upload_file_outlined,
-                color: colors.primary,
-                onTap: onImport!,
+            right: 22,
+            bottom: bottom + 56 + 12,
+            child: Tooltip(
+              message: importLabel ?? 'Import',
+              child: Material(
+                color: colors.surface,
+                elevation: 2,
+                shadowColor: const Color(0x40101828),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: colors.border),
+                ),
+                child: InkWell(
+                  onTap: onImport,
+                  customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: ConnectsIcon(Icons.upload_file_outlined, color: colors.primary, size: 21),
+                  ),
+                ),
               ),
             ),
           ),
         Positioned(
-          right: 20,
-          bottom: 72,
+          right: 16,
+          bottom: bottom,
           child: Tooltip(
             message: label,
             child: Material(
-              color: Theme.of(context).colorScheme.primary,
+              color: colors.primary,
               elevation: 3,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-              ),
+              shadowColor: colors.soften(colors.primary, 0.5),
+              shape: shape,
               child: InkWell(
                 onTap: onPressed,
-                customBorder: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
+                customBorder: shape,
                 child: const SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: Icon(Icons.add, color: Colors.white, size: 32),
+                  width: 56,
+                  height: 56,
+                  child: ConnectsIcon(Icons.add, color: Colors.white, size: 26),
                 ),
               ),
             ),
@@ -787,6 +805,7 @@ class AdminWriteBar extends StatelessWidget {
     this.forApplicant = false,
     this.forManager = false,
     this.forStaff = false,
+    this.inline = false,
   });
 
   final VoidCallback? onEdit;
@@ -807,6 +826,9 @@ class AdminWriteBar extends StatelessWidget {
   /// Shows the given actions for an admin, a manager, or an employee.
   final bool forStaff;
 
+  /// Lays Approve and Reject out in a row, for a card footer.
+  final bool inline;
+
   @override
   Widget build(BuildContext context) {
     final admin = adminCanWrite(context);
@@ -820,100 +842,153 @@ class AdminWriteBar extends StatelessWidget {
     if (!visible) return const SizedBox.shrink();
     final colors = context.colors;
     final turningOff = toggleLabel == 'Deactivate';
-    final actions = <Widget>[
+    final menu = <ConnectsMenuEntry>[
       if (onEdit != null)
-        _CircleAction(
-          tooltip: 'Edit',
-          icon: Icons.edit_outlined,
-          color: colors.primary,
-          onTap: onEdit!,
-        ),
+        ConnectsMenuEntry('Edit', Icons.edit_outlined, colors.textPrimary, onEdit!),
       if (onConvert != null && convertLabel != null)
-        _CircleAction(
-          tooltip: convertLabel!,
-          icon: Icons.arrow_circle_right_outlined,
-          color: colors.primary,
-          onTap: onConvert!,
+        ConnectsMenuEntry(convertLabel!, Icons.arrow_forward, colors.textPrimary, onConvert!),
+      if (onToggle != null && toggleLabel != null)
+        ConnectsMenuEntry(
+          toggleLabel!,
+          turningOff ? Icons.person_off_outlined : Icons.how_to_reg_outlined,
+          colors.textPrimary,
+          onToggle!,
         ),
+      if (onDelete != null)
+        ConnectsMenuEntry('Delete', Icons.delete_outline, colors.danger, onDelete!, destructive: true),
+    ];
+    final quick = <Widget>[
       if (onApprove != null)
-        _CircleAction(
+        _QuickAction(
           tooltip: 'Approve',
           icon: Icons.check,
           color: colors.success,
           onTap: onApprove!,
+          wide: inline,
         ),
       if (onReject != null)
-        _CircleAction(
+        _QuickAction(
           tooltip: 'Reject',
           icon: Icons.close,
           color: colors.danger,
           onTap: onReject!,
-        ),
-      if (onToggle != null && toggleLabel != null)
-        _CircleAction(
-          tooltip: toggleLabel!,
-          icon: turningOff ? Icons.person_off_outlined : Icons.how_to_reg_outlined,
-          color: colors.textSecondary,
-          onTap: onToggle!,
-        ),
-      if (onDelete != null)
-        _CircleAction(
-          tooltip: 'Delete',
-          icon: Icons.delete_outline,
-          color: colors.danger,
-          onTap: onDelete!,
+          wide: inline,
         ),
     ];
-    if (actions.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {},
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < actions.length; index++) ...[
-                if (index > 0) const SizedBox(width: 16),
-                actions[index],
-              ],
-            ],
-          ),
-        ),
+    if (inline) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var index = 0; index < quick.length; index++) ...[
+            if (index > 0) const SizedBox(width: 6),
+            quick[index],
+          ],
+        ],
+      );
+    }
+    if (menu.isEmpty && quick.isEmpty) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (menu.isNotEmpty) ConnectsActionMenu(entries: menu),
+        for (final action in quick) ...[const SizedBox(height: 6), action],
+      ],
+    );
+  }
+}
+
+class ConnectsMenuEntry {
+  const ConnectsMenuEntry(this.label, this.icon, this.color, this.onTap, {this.destructive = false});
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final bool destructive;
+}
+
+/// The “⋯” button on a card. Each item carries its label as a tooltip too.
+class ConnectsActionMenu extends StatelessWidget {
+  const ConnectsActionMenu({super.key, required this.entries});
+
+  final List<ConnectsMenuEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return SizedBox(
+      width: 36,
+      height: 36,
+      child: PopupMenuButton<int>(
+        tooltip: 'More actions',
+        padding: EdgeInsets.zero,
+        position: PopupMenuPosition.under,
+        icon: ConnectsIcon(Icons.more_horiz, size: 20, color: colors.textMuted),
+        onSelected: (index) => entries[index].onTap(),
+        itemBuilder: (context) => [
+          for (var index = 0; index < entries.length; index++) ...[
+            if (entries[index].destructive && index > 0) const PopupMenuDivider(height: 8),
+            PopupMenuItem<int>(
+              value: index,
+              height: 44,
+              child: Tooltip(
+                message: entries[index].label,
+                excludeFromSemantics: true,
+                child: Row(
+                  children: [
+                    ConnectsIcon(entries[index].icon, size: 19, color: entries[index].color),
+                    const SizedBox(width: 12),
+                    Text(
+                      entries[index].label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: entries[index].color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
-class _CircleAction extends StatelessWidget {
-  const _CircleAction({
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
     required this.tooltip,
     required this.icon,
     required this.color,
     required this.onTap,
+    this.wide = false,
   });
 
   final String tooltip;
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
+    final shape = wide
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(9))
+        : const CircleBorder();
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: color.withValues(alpha: 0.12),
-        shape: const CircleBorder(),
+        color: color.withValues(alpha: 0.1),
+        shape: shape,
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: shape,
           onTap: onTap,
           child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Icon(icon, size: 22, color: color),
+            width: wide ? 48 : 36,
+            height: wide ? 32 : 36,
+            child: ConnectsIcon(icon, size: wide ? 18 : 19, color: color),
           ),
         ),
       ),
@@ -988,7 +1063,7 @@ class _UploadField extends StatelessWidget {
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: enabled ? onUpload : null,
-            icon: const Icon(Icons.upload_outlined),
+            icon: const ConnectsIcon(Icons.upload_outlined),
             label: const Text('Upload file'),
           ),
         ),
@@ -1047,7 +1122,7 @@ class _TagEditor extends StatelessWidget {
                 draft.clear();
                 onAdd(value);
               },
-              icon: Icon(Icons.add, color: colors.primary),
+              icon: ConnectsIcon(Icons.add, color: colors.primary),
             ),
           ],
         ),

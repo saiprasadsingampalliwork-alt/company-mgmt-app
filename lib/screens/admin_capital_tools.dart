@@ -201,7 +201,7 @@ class _AdminCapitalToolsState extends State<AdminCapitalTools> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.description_outlined, color: colors.primary, size: 22),
+            ConnectsIcon(Icons.description_outlined, color: colors.primary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -231,7 +231,7 @@ class _AdminCapitalToolsState extends State<AdminCapitalTools> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.account_tree_outlined, color: colors.success, size: 22),
+            ConnectsIcon(Icons.account_tree_outlined, color: colors.success, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -349,7 +349,7 @@ class _Tab extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: color),
+              ConnectsIcon(icon, size: 16, color: color),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -392,7 +392,7 @@ class _ResultCard extends StatelessWidget {
       shadow: false,
       child: Row(
         children: [
-          Icon(icon, color: color, size: 22),
+          ConnectsIcon(icon, color: color, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

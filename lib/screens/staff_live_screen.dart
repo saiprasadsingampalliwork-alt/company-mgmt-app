@@ -25,7 +25,6 @@ import 'admin_group_tasks.dart';
 import 'admin_holidays.dart';
 import 'admin_leaves.dart';
 import 'reference_pending_screen.dart';
-import 'staff_settings.dart';
 import 'staff_work_screen.dart';
 
 /// Company pages for a staff or manager sign-in.
@@ -46,7 +45,6 @@ class StaffLivePage extends StatelessWidget {
         : const <AdminPerson>[];
     return switch (destinationId) {
       'my-work' => StaffWorkScreen(data: data),
-      'settings' => const StaffSettings(),
       'common-holidays' => AdminHolidays(items: data.holidayEvents),
       'common-leaves' => AdminLeaves(items: books.myLeaves, ownRequests: true),
       'ase-dashboard' => AdminAseDashboard(data: data),
@@ -69,10 +67,18 @@ class StaffLivePage extends StatelessWidget {
       'ase-leads' => AdminAseLeads(
         leads: books.aseLeads,
         total: manager ? data.aseLeadCount : books.aseLeads.length,
-        fresh: manager ? _leadStat(data, const ['new', 'new lead']) : 0,
-        demos: manager ? _leadStat(data, const ['demo done']) : 0,
-        presentations: manager ? _leadStat(data, const ['presentation']) : 0,
-        quotations: manager ? _leadStat(data, const ['quotation']) : 0,
+        fresh: manager
+            ? _leadStat(data, const ['new', 'new lead'])
+            : _countStatus(books.aseLeads, 'new'),
+        demos: manager
+            ? _leadStat(data, const ['demo done'])
+            : _countStatus(books.aseLeads, 'demo_done'),
+        presentations: manager
+            ? _leadStat(data, const ['presentation'])
+            : _countStatus(books.aseLeads, 'presentation'),
+        quotations: manager
+            ? _leadStat(data, const ['quotation'])
+            : _countStatus(books.aseLeads, 'quotation'),
         loadPage: manager ? model.aseLeads : null,
         loadCounts: manager ? model.aseLeadCounts : null,
         loadCreators: manager ? model.aseLeadCreators : null,
@@ -170,3 +176,6 @@ int _leadStat(AdminSnapshot data, List<String> labels) {
   }
   return 0;
 }
+
+int _countStatus(List<AseLead> leads, String status) =>
+    leads.where((lead) => lead.status == status).length;

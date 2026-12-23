@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/admin_snapshot.dart';
 import '../theme/connects_theme.dart';
 import '../utils/format.dart';
+import '../widgets/connects_phone.dart';
 import 'admin_editor.dart';
 import 'admin_record_forms.dart';
 
@@ -158,59 +159,49 @@ class _PersonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final name = person.name.isEmpty ? 'Unnamed' : person.name;
     final contact = person.email.isNotEmpty ? person.email : person.username;
-    return ConnectsCard(
+    final designation = person.designation.trim() == '-'
+        ? ''
+        : person.designation.trim();
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Avatar(letter: _initial(person.name), size: 36),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      tags: [
+        if (person.role.isNotEmpty)
+          ConnectsStatusChip(
+            label: person.role,
+            color: _roleColor(colors, person.role),
+          ),
+        if (!person.active)
+          ConnectsStatusChip(label: 'Inactive', color: colors.textMuted),
+      ],
+      subtitle: designation.isEmpty && person.phone.isEmpty
+          ? null
+          : ConnectsInline(
               children: [
-                Text(
-                  person.name.isEmpty ? 'Unnamed' : person.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                if (designation.isNotEmpty)
+                  Flexible(
+                    child: Text(
+                      designation,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                if (contact.isNotEmpty)
-                  Text(
-                    contact,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: colors.textMuted),
+                if (person.phone.isNotEmpty)
+                  ConnectsPhone(
+                    person.phone,
+                    style: const TextStyle(fontSize: 13),
                   ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (person.role.isNotEmpty) _OutlineTag(label: person.role),
-                    if (person.marketingCategory.isNotEmpty)
-                      _OutlineTag(
-                        label: person.marketingCategory.toUpperCase(),
-                        color: const Color(0xFF7C3AED),
-                      ),
-                    if (person.company.isNotEmpty)
-                      Text(
-                        person.company,
-                        style: TextStyle(fontSize: 11, color: colors.textMuted),
-                      ),
-                  ],
-                ),
               ],
             ),
-          ),
-        ],
-      ),
+      details: [
+        contact,
+        person.marketingCategory.toUpperCase(),
+        person.company,
+      ],
     );
   }
 }
@@ -332,7 +323,7 @@ class _PersonDetail extends StatelessWidget {
               tooltip: 'Close',
               visualDensity: VisualDensity.compact,
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close, size: 20),
+              icon: const ConnectsIcon(Icons.close, size: 20),
             ),
           ),
           DecoratedBox(
@@ -491,7 +482,7 @@ class _ContactLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: colors.textMuted),
+          ConnectsIcon(icon, size: 16, color: colors.textMuted),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -810,12 +801,6 @@ class _FilterSheetState extends State<_FilterSheet> {
       ],
     );
   }
-}
-
-String _initial(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '?';
-  return trimmed[0].toUpperCase();
 }
 
 String _initials(String name) {

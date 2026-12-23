@@ -2615,7 +2615,9 @@ class GroupProject {
     if (priceMin <= 0 && priceMax <= 0) return '-';
     if (priceMin <= 0) return _projectRupees(priceMax);
     if (priceMax <= 0) return _projectRupees(priceMin);
-    return '${_projectRupees(priceMin)} – ${_projectRupees(priceMax)}';
+    final low = _projectRupees(priceMin);
+    final high = _projectRupees(priceMax);
+    return low == high ? low : '$low – $high';
   }
 
   factory GroupProject.fromJson(Map<String, dynamic> item) {
@@ -2642,7 +2644,9 @@ class GroupProject {
       ),
       amenities: _amenities(item['amenities']),
       landmarks: _amenities(
-        item['nearbyLandmarks'] ?? item['nearby_landmarks'] ?? item['landmarks'],
+        item['nearbyLandmarks'] ??
+            item['nearby_landmarks'] ??
+            item['landmarks'],
       ),
       description: _text(item['description']),
       towerDetails: _text(item['towerDetails'] ?? item['tower_details']),
@@ -2909,7 +2913,7 @@ const _taskStatuses = {
   'in_progress': 'In Progress',
   'site_visit': 'Site Visit',
   'family_visit': 'Family Visit',
-  'perfect_family_visit': 'Perfect F. Visit',
+  'perfect_family_visit': 'Perfect Family Visit',
   'completed': 'Completed',
   'rejected': 'Rejected',
 };

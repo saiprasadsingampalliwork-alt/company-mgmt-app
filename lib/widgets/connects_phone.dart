@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
 /// Digits and a leading plus, ready for a `tel:` link.
 Uri? phoneLaunchUri(String number) {
@@ -36,7 +37,8 @@ void _say(BuildContext context, String message) {
   );
 }
 
-/// A phone number that opens the dial pad. The rest of a card can still be tapped.
+/// A phone number with a call glyph that opens the dial pad.
+/// The rest of a card can still be tapped.
 class ConnectsPhone extends StatelessWidget {
   const ConnectsPhone(
     this.number, {
@@ -55,18 +57,28 @@ class ConnectsPhone extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final base = style ?? const TextStyle(fontSize: 13);
+    final size = base.fontSize ?? 13;
     return GestureDetector(
       onTap: () => openPhoneDialer(context, number),
       behavior: HitTestBehavior.opaque,
-      child: Text(
-        number,
-        maxLines: maxLines,
-        overflow: overflow,
-        style: base.copyWith(
-          color: colors.primary,
-          decoration: TextDecoration.underline,
-          decorationColor: colors.primary,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConnectsIcon(Icons.call, size: size + 1, color: colors.primary),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              number,
+              maxLines: maxLines,
+              overflow: overflow,
+              style: base.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

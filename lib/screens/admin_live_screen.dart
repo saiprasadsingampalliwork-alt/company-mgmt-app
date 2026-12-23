@@ -30,7 +30,6 @@ import 'admin_unified_analytics.dart';
 import 'admin_pending_users.dart';
 import 'admin_companies.dart';
 import 'admin_branding.dart';
-import 'admin_settings.dart';
 
 /// Admin pages filled from the live eswariconnects.com responses.
 class AdminLivePage extends StatelessWidget {
@@ -81,7 +80,6 @@ class AdminLivePage extends StatelessWidget {
         companies: data.companies,
         load: model.appBranding,
       ),
-      'system-settings' => const AdminSettings(),
       'system-pending' => AdminPendingUsers(people: data.pendingUsers),
       'system-employees' => AdminEmployees(
         people: data.users,

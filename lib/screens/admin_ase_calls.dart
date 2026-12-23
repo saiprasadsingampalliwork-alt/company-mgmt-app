@@ -530,134 +530,36 @@ class _CallCard extends StatelessWidget {
     final colors = context.colors;
     final services = call.services.take(3).toList();
     final extra = call.services.length - services.length;
-    final tone = _statusTone(call.status, colors);
-    return ConnectsCard(
+    final name = call.name.isEmpty ? 'Unnamed call' : call.name;
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    call.phone.isEmpty
-                        ? const Text(
-                            'No phone',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          )
-                        : ConnectsPhone(
-                            call.phone,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                    if (call.name.isNotEmpty)
-                      Text(
-                        call.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _StatusPill(label: call.statusLabel, tone: tone),
-            ],
-          ),
-          if (call.converted || call.overdueAt(DateTime.now())) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
+      tags: [
+        ConnectsStatusChip(
+          label: call.statusLabel,
+          color: _statusTone(call.status, colors),
+        ),
+        if (call.overdueAt(DateTime.now()))
+          ConnectsStatusChip(label: 'Overdue', color: colors.danger, dot: false),
+      ],
+      subtitle: call.phone.isEmpty && call.createdAt == null
+          ? null
+          : ConnectsInline(
               children: [
-                if (call.overdueAt(DateTime.now()))
-                  Text(
-                    'Overdue',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: colors.danger,
-                    ),
-                  ),
-                if (call.converted)
-                  Text(
-                    'Converted',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: colors.primary,
-                    ),
-                  ),
+                if (call.phone.isNotEmpty)
+                  ConnectsPhone(call.phone, style: const TextStyle(fontSize: 13)),
+                if (call.createdAt != null) Text(_cardWhen(call.createdAt!)),
               ],
             ),
-          ],
-          if (services.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final service in services) _ServiceChip(label: service),
-                if (extra > 0)
-                  Text(
-                    '+$extra more',
-                    style: TextStyle(fontSize: 11, color: colors.textMuted),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Assigned ',
-                        style: TextStyle(fontSize: 12, color: colors.textMuted),
-                      ),
-                      TextSpan(
-                        text: call.assigneeShort,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (call.createdAt != null) ...[
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.calendar_today_outlined,
-                  size: 12,
-                  color: colors.textMuted,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  _cardWhen(call.createdAt!),
-                  style: TextStyle(fontSize: 12, color: colors.textMuted),
-                ),
-              ],
-            ],
-          ),
-        ],
+      details: [
+        if (call.converted) 'Converted',
+        ...services,
+        if (extra > 0) '+$extra more',
+      ],
+      footer: ConnectsAssignee(
+        call.assignee.trim().isEmpty ? '' : call.assigneeShort,
       ),
     );
   }
@@ -684,32 +586,6 @@ class _StatusPill extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: tone,
-        ),
-      ),
-    );
-  }
-}
-
-class _ServiceChip extends StatelessWidget {
-  const _ServiceChip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: const Color(0xFFBFDBFE)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF1D4ED8),
         ),
       ),
     );
@@ -816,7 +692,7 @@ class _CallDetailState extends State<_CallDetail> {
           ),
           Row(
             children: [
-              Icon(Icons.phone_outlined, size: 16, color: colors.primary),
+              ConnectsIcon(Icons.phone_outlined, size: 16, color: colors.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -831,7 +707,7 @@ class _CallDetailState extends State<_CallDetail> {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -984,7 +860,7 @@ class _History extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.phone_outlined, size: 16, color: colors.primary),
+            ConnectsIcon(Icons.phone_outlined, size: 16, color: colors.primary),
             const SizedBox(width: 6),
             const Text(
               'Call History',
@@ -1012,7 +888,7 @@ class _History extends StatelessWidget {
                     color: _statusTone(log.status, colors),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.phone, size: 12, color: Colors.white),
+                  child: const ConnectsIcon(Icons.phone, size: 12, color: Colors.white),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1314,7 +1190,7 @@ class _DateFilter extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
                     children: [
-                      Icon(
+                      ConnectsIcon(
                         Icons.date_range_outlined,
                         size: 18,
                         color: chosen ? colors.primary : colors.textSecondary,
@@ -1337,7 +1213,7 @@ class _DateFilter extends StatelessWidget {
                           tooltip: 'Clear date',
                           visualDensity: VisualDensity.compact,
                           onPressed: () => onChanged(null, null),
-                          icon: Icon(
+                          icon: ConnectsIcon(
                             Icons.close,
                             size: 16,
                             color: colors.textSecondary,

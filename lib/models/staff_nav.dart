@@ -28,13 +28,6 @@ class StaffNav {
     icon: Icons.calendar_today_outlined,
   );
 
-  static const settings = AdminDestination(
-    id: 'settings',
-    label: 'Settings',
-    title: 'Settings',
-    icon: Icons.settings_outlined,
-  );
-
   static List<AdminDestination> menu(AdminSnapshot data) {
     final groupId = switch (data.companyName) {
       'ASE Technologies' => 'ase',
@@ -66,7 +59,6 @@ class StaffNav {
           item,
       holidays,
       leaves,
-      if (!data.isManager) settings,
     ];
   }
 

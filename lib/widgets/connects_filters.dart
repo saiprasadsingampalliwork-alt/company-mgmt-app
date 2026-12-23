@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'connects_button.dart';
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
-/// One full-width row that opens a filter sheet. Every admin list uses this.
+/// The filter row above every admin list: a filter button and one chip per part
+/// of [label], which reads like “All status · Hot · All users”.
+/// Parts that do not start with “All” are drawn as active.
 class ConnectsFilterBar extends StatelessWidget {
   const ConnectsFilterBar({
     super.key,
@@ -16,46 +19,132 @@ class ConnectsFilterBar extends StatelessWidget {
   final VoidCallback onTap;
   final bool active;
 
+  static bool _isSet(String part) => !part.startsWith('All');
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: active ? colors.primary : colors.border),
-      ),
+    final parts = [
+      for (final part in label.split(' · '))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
+    final count = parts.where(_isSet).length;
+    final highlighted = active || count > 0;
+    return Semantics(
+      button: true,
+      label: 'Filters: $label',
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.tune,
-                  size: 18,
-                  color: active ? colors.primary : colors.textSecondary,
+        borderRadius: BorderRadius.circular(10),
+        child: SizedBox(
+          height: 36,
+          child: Row(
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: highlighted ? colors.primary : colors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: highlighted ? colors.primary : colors.border,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: colors.textPrimary,
+                child: SizedBox(
+                  height: 36,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      children: [
+                        ConnectsIcon(
+                          Icons.tune,
+                          size: 20,
+                          color: highlighted
+                              ? Colors.white
+                              : colors.textSecondary,
+                        ),
+                        if (count > 0) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            '$count',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ShaderMask(
+                  shaderCallback: (bounds) => const LinearGradient(
+                    colors: [Colors.black, Colors.black, Colors.transparent],
+                    stops: [0, 0.88, 1],
+                  ).createShader(bounds),
+                  blendMode: BlendMode.dstIn,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final part in parts) ...[
+                          _FilterPart(label: part, set: _isSet(part)),
+                          const SizedBox(width: 6),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FilterPart extends StatelessWidget {
+  const _FilterPart({required this.label, required this.set});
+
+  final String label;
+  final bool set;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: set ? colors.soften(colors.primary, 0.08) : colors.surface,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(
+          color: set ? colors.soften(colors.primary, 0.35) : colors.border,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: set ? FontWeight.w600 : FontWeight.w500,
+              color: set ? colors.primary : colors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 2),
+          ConnectsIcon(
+            Icons.keyboard_arrow_down,
+            size: 18,
+            color: set ? colors.primary : colors.textMuted,
+          ),
+        ],
       ),
     );
   }
@@ -109,7 +198,7 @@ class ConnectsFilterSheet extends StatelessWidget {
                   tooltip: 'Close',
                   visualDensity: VisualDensity.compact,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const ConnectsIcon(Icons.close, size: 20),
                 ),
               ],
             ),
@@ -121,6 +210,27 @@ class ConnectsFilterSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A [ConnectsFilterSheet] whose fields change the page directly; call the
+/// `refresh` passed to [fields] after each change so the sheet shows it too.
+Future<void> showLiveFilterSheet(
+  BuildContext context,
+  List<Widget> Function(VoidCallback refresh) fields,
+) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    builder: (context) => StatefulBuilder(
+      builder: (context, setSheet) => ConnectsFilterSheet(
+        onApply: () => Navigator.pop(context),
+        children: fields(() => setSheet(() {})),
+      ),
+    ),
+  );
 }
 
 class FilterOption {

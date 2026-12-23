@@ -134,7 +134,7 @@ class _AdminLeavesState extends State<AdminLeaves> {
         //       IconButton(
         //         tooltip: 'Previous month',
         //         onPressed: () => _movePeriod(-1),
-        //         icon: const Icon(Icons.chevron_left),
+        //         icon: const ConnectsIcon(Icons.chevron_left),
         //       ),
         //       Expanded(
         //         child: Column(
@@ -160,7 +160,7 @@ class _AdminLeavesState extends State<AdminLeaves> {
         //       IconButton(
         //         tooltip: 'Next month',
         //         onPressed: () => _movePeriod(1),
-        //         icon: const Icon(Icons.chevron_right),
+        //         icon: const ConnectsIcon(Icons.chevron_right),
         //       ),
         //     ],
         //   ),
@@ -187,15 +187,16 @@ class _AdminLeavesState extends State<AdminLeaves> {
                   : AdminWriteBar(
                       // A leave is the staff or manager's request.
                       // Admins approve, reject, or delete it.
-                      onApprove: item.rawStatus == 'pending' && item.id != null
-                          ? () => approveLeave(context, item)
-                          : null,
-                      onReject: item.rawStatus == 'pending' && item.id != null
-                          ? () => rejectLeave(context, item)
-                          : null,
                       onDelete: item.id == null
                           ? null
                           : () => deleteLeave(context, item),
+                    ),
+              decision: own || item.rawStatus != 'pending' || item.id == null
+                  ? null
+                  : AdminWriteBar(
+                      inline: true,
+                      onApprove: () => approveLeave(context, item),
+                      onReject: () => rejectLeave(context, item),
                     ),
             ),
         ],
@@ -394,7 +395,7 @@ class _DateRangeField extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    Icon(
+                    ConnectsIcon(
                       Icons.date_range_outlined,
                       size: 18,
                       color: colors.textSecondary,
@@ -424,10 +425,11 @@ class _DateRangeField extends StatelessWidget {
 }
 
 class _LeaveCard extends StatelessWidget {
-  const _LeaveCard({required this.item, this.actions});
+  const _LeaveCard({required this.item, this.actions, this.decision});
 
   final AdminLeave item;
   final Widget? actions;
+  final Widget? decision;
 
   @override
   Widget build(BuildContext context) {
@@ -440,141 +442,83 @@ class _LeaveCard extends StatelessWidget {
         item.status.toLowerCase() == 'rejected' &&
         item.rejectionReason.isNotEmpty;
     final hasDoc = item.documentUrl.isNotEmpty;
-    return ConnectsCard(
-      padding: EdgeInsets.zero,
+    return ConnectsRecord(
+      title: item.name,
+      avatar: item.name,
       onTap: () => _openLeave(context, item),
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-            child: Column(
+      tags: [
+        if (item.status.isNotEmpty) ConnectsStatusChip(label: item.status, color: color),
+      ],
+      subtitle: item.type.isEmpty && start == null
+          ? null
+          : ConnectsInline(
+              children: [
+                if (item.type.isNotEmpty)
+                  Text(
+                    item.type,
+                    style: TextStyle(fontWeight: FontWeight.w600, color: colors.textPrimary),
+                  ),
+                if (start != null && end != null) Text(_cardDates(start, end)),
+              ],
+            ),
+      details: [item.reason],
+      footer: start == null && item.role.isEmpty && !hasDoc && !rejected && decision == null
+          ? null
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        item.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (item.status.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      _StatusPill(label: item.status, color: color),
-                    ],
-                  ],
-                ),
-                if (item.role.isNotEmpty)
-                  Text(
-                    item.role,
-                    style: TextStyle(fontSize: 12, color: colors.textMuted),
-                  ),
-                const SizedBox(height: 12),
-                Text(
-                  item.type,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (start != null && end != null) ...[
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 13,
-                        color: colors.textSecondary,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          _range(start, end),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '$days day(s)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (item.reason.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Text(
-                    item.reason,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ],
-                if (rejected) ...[
-                  const SizedBox(height: 6),
+                if (rejected)
                   Text(
                     'Rejected: ${item.rejectionReason}',
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: colors.danger),
                   ),
-                ],
+                if (start != null || item.role.isNotEmpty || hasDoc || decision != null)
+                  Row(
+                    children: [
+                      if (start != null) ...[
+                        Text(
+                          '$days day(s)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                        if (item.role.isNotEmpty || hasDoc) const SizedBox(width: 10),
+                      ],
+                      if (item.role.isNotEmpty)
+                        Flexible(
+                          child: Text(
+                            item.role,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12, color: colors.textMuted),
+                          ),
+                        ),
+                      if (item.role.isNotEmpty && hasDoc) const SizedBox(width: 10),
+                      if (hasDoc) ...[
+                        ConnectsIcon(Icons.description_outlined, size: 14, color: colors.primary),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Doc',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.primary,
+                          ),
+                        ),
+                      ],
+                      if (decision != null) ...[
+                        const Spacer(),
+                        decision!,
+                      ],
+                    ],
+                  ),
               ],
             ),
-          ),
-          if (hasDoc)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.description_outlined,
-                      size: 16,
-                      color: colors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Doc',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -661,7 +605,7 @@ class _LeaveDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -679,7 +623,7 @@ class _LeaveDetail extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.calendar_today_outlined,
                   size: 14,
                   color: colors.textSecondary,
@@ -732,7 +676,7 @@ class _LeaveDetail extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.description_outlined,
                   size: 16,
                   color: colors.primary,
@@ -812,6 +756,11 @@ String _range(DateTime start, DateTime end) {
   String day(DateTime value) =>
       '${monthShort[value.month - 1]} ${value.day.toString().padLeft(2, '0')}';
   return '${day(start)} – ${day(end)}, ${end.year}';
+}
+
+String _cardDates(DateTime start, DateTime end) {
+  String day(DateTime value) => '${monthShort[value.month - 1]} ${value.day}';
+  return _sameDay(start, end) ? day(start) : '${day(start)} – ${day(end)}';
 }
 
 String _short(DateTime value) =>

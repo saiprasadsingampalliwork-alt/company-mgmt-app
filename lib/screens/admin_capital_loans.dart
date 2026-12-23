@@ -282,81 +282,36 @@ class _LoanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tone = _statusTone(loan.status, colors);
-    final amount = loan.amount == null ? '' : _rupee(loan.amount!);
-    return ConnectsCard(
+    final value = loan.amount;
+    final amount = value == null || value == 0 ? '' : _rupee(value);
+    final name = loan.name.isEmpty ? 'Unnamed loan' : loan.name;
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  loan.name.isEmpty ? 'Unnamed loan' : loan.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+      tags: [
+        _Pill(label: loan.statusLabel, tone: _statusTone(loan.status, colors)),
+      ],
+      subtitle: amount.isEmpty && loan.phone.isEmpty
+          ? null
+          : ConnectsInline(
+              children: [
+                if (amount.isNotEmpty)
+                  Text(
+                    amount,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: colors.success,
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(label: loan.statusLabel, tone: tone),
-            ],
-          ),
-          if (loan.phone.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            ConnectsPhone(
-              loan.phone,
-              style: const TextStyle(fontSize: 13),
+                if (loan.phone.isNotEmpty)
+                  ConnectsPhone(loan.phone, style: const TextStyle(fontSize: 13)),
+              ],
             ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  loan.typeLabel.isEmpty ? 'Loan' : loan.typeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              if (amount.isNotEmpty)
-                Text(
-                  amount,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: colors.success,
-                  ),
-                ),
-            ],
-          ),
-          if (loan.bank.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              loan.bank,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, color: colors.textSecondary),
-            ),
-          ],
-          const SizedBox(height: 6),
-          Text(
-            loan.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${loan.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ],
-      ),
+      details: [loan.typeLabel, loan.bank],
+      footer: ConnectsAssignee(loan.assignee),
     );
   }
 }
@@ -406,7 +361,7 @@ class _LoanDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -567,22 +522,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 

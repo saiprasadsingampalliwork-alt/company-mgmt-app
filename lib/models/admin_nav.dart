@@ -48,14 +48,6 @@ class AdminNav {
     section: AppSection.dashboard,
   );
 
-  static const settings = AdminDestination(
-    id: 'settings',
-    label: 'Settings',
-    title: 'Settings',
-    icon: Icons.settings_outlined,
-    section: AppSection.settings,
-  );
-
   static const groups = <AdminGroup>[
     AdminGroup(
       id: 'common',
@@ -174,7 +166,7 @@ class AdminNav {
         AdminDestination(
           id: 'group-analytics',
           label: 'Conversion Analytics',
-          title: 'Eswari Group — Conversion Analytics',
+          title: 'Eswari Group — Conversions',
           icon: Icons.trending_up,
           section: AppSection.analytics,
         ),
@@ -309,20 +301,12 @@ class AdminNav {
           icon: Icons.auto_awesome_outlined,
           referenceNote: 'Logo, colours, and the name shown across the app.',
         ),
-        AdminDestination(
-          id: 'system-settings',
-          label: 'Settings',
-          title: 'System — Settings',
-          icon: Icons.settings_outlined,
-          section: AppSection.settings,
-        ),
       ],
     ),
   ];
 
   static AdminDestination find(String id) {
     if (id == home.id) return home;
-    if (id == settings.id) return settings;
     for (final group in groups) {
       for (final item in group.items) {
         if (item.id == id) return item;
@@ -348,7 +332,6 @@ class AdminNav {
         if (item.section == section) return item.id;
       }
     }
-    if (settings.section == section) return settings.id;
     return null;
   }
 }

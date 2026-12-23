@@ -52,7 +52,7 @@ const _taskStatuses = [
   EditorChoice('in_progress', 'In Progress'),
   EditorChoice('site_visit', 'Site Visit'),
   EditorChoice('family_visit', 'Family Visit'),
-  EditorChoice('perfect_family_visit', 'Perfect F. Visit'),
+  EditorChoice('perfect_family_visit', 'Perfect Family Visit'),
   EditorChoice('completed', 'Completed'),
   EditorChoice('rejected', 'Rejected'),
 ];
@@ -211,7 +211,9 @@ Future<void> editHoliday(BuildContext context, [AdminHoliday? item]) {
         key: 'holiday_type',
         label: 'Type',
         kind: EditorKind.choice,
-        initialText: item?.rawType.isNotEmpty == true ? item!.rawType : 'company',
+        initialText: item?.rawType.isNotEmpty == true
+            ? item!.rawType
+            : 'company',
         choices: _keeping(_holidayTypes, item?.rawType ?? ''),
         required: true,
       ),
@@ -251,7 +253,11 @@ Future<void> editHoliday(BuildContext context, [AdminHoliday? item]) {
 Future<void> deleteHoliday(BuildContext context, AdminHoliday item) {
   final id = item.id;
   if (id == null) return Future.value();
-  return _delete(context, title: 'Delete ${item.name}?', path: '/holidays/$id/');
+  return _delete(
+    context,
+    title: 'Delete ${item.name}?',
+    path: '/holidays/$id/',
+  );
 }
 
 Future<void> editLeave(
@@ -261,9 +267,7 @@ Future<void> editLeave(
 }) {
   return showAdminEditor(
     context: context,
-    title: item == null
-        ? (own ? 'Apply leave' : 'Add leave')
-        : 'Edit leave',
+    title: item == null ? (own ? 'Apply leave' : 'Add leave') : 'Edit leave',
     fields: [
       if (!own)
         EditorField(
@@ -277,7 +281,9 @@ Future<void> editLeave(
         key: 'leave_type',
         label: 'Type',
         kind: EditorKind.choice,
-        initialText: item?.rawType.isNotEmpty == true ? item!.rawType : 'casual',
+        initialText: item?.rawType.isNotEmpty == true
+            ? item!.rawType
+            : 'casual',
         choices: _keeping(_leaveTypes, item?.rawType ?? ''),
         required: true,
       ),
@@ -419,7 +425,11 @@ Future<void> editBirthday(BuildContext context, [AdminBirthday? item]) {
 Future<void> deleteBirthday(BuildContext context, AdminBirthday item) {
   final id = item.id;
   if (id == null) return Future.value();
-  return _delete(context, title: 'Delete ${item.name}\'s birthday?', path: '/birthdays/$id/');
+  return _delete(
+    context,
+    title: 'Delete ${item.name}\'s birthday?',
+    path: '/birthdays/$id/',
+  );
 }
 
 Future<void> editGroupCall(BuildContext context, [GroupCall? item]) {
@@ -497,7 +507,11 @@ Future<void> editGroupCall(BuildContext context, [GroupCall? item]) {
 }
 
 Future<void> deleteGroupCall(BuildContext context, GroupCall item) {
-  return _delete(context, title: 'Delete this call?', path: '/customers/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this call?',
+    path: '/customers/${item.id}/',
+  );
 }
 
 Future<void> convertGroupCall(BuildContext context, GroupCall item) {
@@ -524,8 +538,16 @@ Future<void> convertGroupCall(BuildContext context, GroupCall item) {
         choices: _bhkChoices,
         required: true,
       ),
-      EditorField(key: 'budget_min', label: 'Minimum budget', kind: EditorKind.number),
-      EditorField(key: 'budget_max', label: 'Maximum budget', kind: EditorKind.number),
+      EditorField(
+        key: 'budget_min',
+        label: 'Minimum budget',
+        kind: EditorKind.number,
+      ),
+      EditorField(
+        key: 'budget_max',
+        label: 'Maximum budget',
+        kind: EditorKind.number,
+      ),
       EditorField(key: 'preferred_location', label: 'Preferred location'),
       EditorField(
         key: 'status',
@@ -535,7 +557,11 @@ Future<void> convertGroupCall(BuildContext context, GroupCall item) {
         choices: _leadStatuses,
         required: true,
       ),
-      EditorField(key: 'follow_up_date', label: 'Follow-up date', kind: EditorKind.date),
+      EditorField(
+        key: 'follow_up_date',
+        label: 'Follow-up date',
+        kind: EditorKind.date,
+      ),
     ],
     onSave: (values) {
       final money = _moneyBody(values, const ['budget_min', 'budget_max']);
@@ -603,8 +629,7 @@ Future<void> editGroupLead(BuildContext context, [GroupLead? item]) {
           companyName: _groupName,
           initialId: item?.assigneeId,
           placeholder: 'Assigned to you',
-          hint:
-              'By default, leads are assigned to you. You can change the assignment to any employee or manager.',
+          hint: 'By default, leads are assigned to you. You can change the assignment to any employee or manager.',
         ),
       EditorField(
         key: 'assigned_projects',
@@ -621,7 +646,11 @@ Future<void> editGroupLead(BuildContext context, [GroupLead? item]) {
           for (final id in item?.projectIds ?? const <int>[]) '$id',
         ],
       ),
-      EditorField(key: 'address', label: 'Address', initialText: item?.address ?? ''),
+      EditorField(
+        key: 'address',
+        label: 'Address',
+        initialText: item?.address ?? '',
+      ),
       EditorField(
         key: 'requirement_type',
         label: 'Requirement Type',
@@ -714,7 +743,11 @@ Future<void> editGroupLead(BuildContext context, [GroupLead? item]) {
 }
 
 Future<void> deleteGroupLead(BuildContext context, GroupLead item) {
-  return _delete(context, title: 'Delete this lead?', path: '/leads/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this lead?',
+    path: '/leads/${item.id}/',
+  );
 }
 
 Future<void> convertGroupLead(BuildContext context, GroupLead item) {
@@ -802,7 +835,12 @@ Future<void> editGroupTask(BuildContext context, [GroupTask? item]) {
     context: context,
     title: item == null ? 'Add task' : 'Edit task',
     fields: [
-      EditorField(key: 'title', label: 'Title', initialText: item?.name ?? '', required: true),
+      EditorField(
+        key: 'title',
+        label: 'Title',
+        initialText: item?.name ?? '',
+        required: true,
+      ),
       EditorField(
         key: 'description',
         label: 'Description',
@@ -813,7 +851,9 @@ Future<void> editGroupTask(BuildContext context, [GroupTask? item]) {
         key: 'status',
         label: 'Status',
         kind: EditorKind.choice,
-        initialText: item?.status.isNotEmpty == true ? item!.status : 'in_progress',
+        initialText: item?.status.isNotEmpty == true
+            ? item!.status
+            : 'in_progress',
         choices: _keeping(_taskStatuses, item?.status ?? ''),
         required: true,
       ),
@@ -859,7 +899,11 @@ Future<void> editGroupTask(BuildContext context, [GroupTask? item]) {
 }
 
 Future<void> deleteGroupTask(BuildContext context, GroupTask item) {
-  return _delete(context, title: 'Delete this task?', path: '/tasks/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this task?',
+    path: '/tasks/${item.id}/',
+  );
 }
 
 Future<void> editProject(BuildContext context, [GroupProject? item]) {
@@ -910,7 +954,9 @@ Future<void> editProject(BuildContext context, [GroupProject? item]) {
         key: 'status',
         label: 'Status',
         kind: EditorKind.choice,
-        initialText: item?.status.isNotEmpty == true ? item!.status : 'pre_launch',
+        initialText: item?.status.isNotEmpty == true
+            ? item!.status
+            : 'pre_launch',
         choices: _keeping(_projectStatuses, item?.status ?? ''),
       ),
       EditorField(
@@ -980,7 +1026,10 @@ Future<void> editProject(BuildContext context, [GroupProject? item]) {
     onSave: (values) {
       final cover = _imageUrl(values['coverImage'], 'Cover image URL');
       if (cover is String) return Future.value(cover);
-      final blueprint = _imageUrl(values['blueprintImage'], 'Blueprint image URL');
+      final blueprint = _imageUrl(
+        values['blueprintImage'],
+        'Blueprint image URL',
+      );
       if (blueprint is String) return Future.value(blueprint);
       final money = _moneyBody(values, const ['priceMin', 'priceMax']);
       if (money is String) return Future.value(money);
@@ -1025,7 +1074,11 @@ Object? _imageUrl(Object? raw, String label) {
 }
 
 Future<void> deleteProject(BuildContext context, GroupProject item) {
-  return _delete(context, title: 'Delete ${item.name}?', path: '/projects/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete ${item.name}?',
+    path: '/projects/${item.id}/',
+  );
 }
 
 Future<void> editAseCall(BuildContext context, [AseCall? item]) {
@@ -1117,7 +1170,11 @@ Future<void> editAseCall(BuildContext context, [AseCall? item]) {
 }
 
 Future<void> deleteAseCall(BuildContext context, AseCall item) {
-  return _delete(context, title: 'Delete this call?', path: '/ase/customers/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this call?',
+    path: '/ase/customers/${item.id}/',
+  );
 }
 
 Future<void> editAseLead(BuildContext context, [AseLead? item]) {
@@ -1125,7 +1182,11 @@ Future<void> editAseLead(BuildContext context, [AseLead? item]) {
     context: context,
     title: item == null ? 'Add lead' : 'Edit lead',
     fields: [
-      const EditorField(key: 'basic', label: 'Basic Information', kind: EditorKind.heading),
+      const EditorField(
+        key: 'basic',
+        label: 'Basic Information',
+        kind: EditorKind.heading,
+      ),
       EditorField(
         key: 'company_name',
         label: 'Company Name',
@@ -1165,7 +1226,9 @@ Future<void> editAseLead(BuildContext context, [AseLead? item]) {
         key: 'industry',
         label: 'Industry',
         kind: EditorKind.choice,
-        initialText: item?.industry.isNotEmpty == true ? item!.industry : 'technology',
+        initialText: item?.industry.isNotEmpty == true
+            ? item!.industry
+            : 'technology',
         choices: _keeping(_industries, item?.industry ?? ''),
         required: true,
       ),
@@ -1255,7 +1318,9 @@ Future<void> editAseLead(BuildContext context, [AseLead? item]) {
         key: 'priority',
         label: 'Priority',
         kind: EditorKind.choice,
-        initialText: item?.priority.isNotEmpty == true ? item!.priority : 'medium',
+        initialText: item?.priority.isNotEmpty == true
+            ? item!.priority
+            : 'medium',
         choices: _keeping(_aseLeadPriorities, item?.priority ?? ''),
         required: true,
       ),
@@ -1360,7 +1425,11 @@ Future<void> editAseLead(BuildContext context, [AseLead? item]) {
 }
 
 Future<void> deleteAseLead(BuildContext context, AseLead item) {
-  return _delete(context, title: 'Delete this lead?', path: '/ase-leads/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this lead?',
+    path: '/ase-leads/${item.id}/',
+  );
 }
 
 Future<void> editAseTask(BuildContext context, [AseTask? item]) {
@@ -1368,19 +1437,30 @@ Future<void> editAseTask(BuildContext context, [AseTask? item]) {
     context: context,
     title: item == null ? 'Add task' : 'Edit task',
     fields: [
-      EditorField(key: 'title', label: 'Title', initialText: item?.title ?? '', required: true),
+      EditorField(
+        key: 'title',
+        label: 'Title',
+        initialText: item?.title ?? '',
+        required: true,
+      ),
       EditorField(
         key: 'description',
         label: 'Description',
         kind: EditorKind.lines,
         initialText: item?.description ?? '',
       ),
-      EditorField(key: 'status', label: 'Status', initialText: item?.status ?? ''),
+      EditorField(
+        key: 'status',
+        label: 'Status',
+        initialText: item?.status ?? '',
+      ),
       EditorField(
         key: 'priority',
         label: 'Priority',
         kind: EditorKind.choice,
-        initialText: item?.priority.isNotEmpty == true ? item!.priority : 'medium',
+        initialText: item?.priority.isNotEmpty == true
+            ? item!.priority
+            : 'medium',
         choices: _keeping(_priorities, item?.priority ?? ''),
       ),
       EditorField(
@@ -1459,7 +1539,9 @@ Future<void> editCapitalCall(BuildContext context, [CapitalCall? item]) {
         key: 'interest',
         label: 'Interested In',
         kind: EditorKind.choice,
-        initialText: item?.interest.isNotEmpty == true ? item!.interest : 'none',
+        initialText: item?.interest.isNotEmpty == true
+            ? item!.interest
+            : 'none',
         choices: _keeping(_interests, item?.interest ?? ''),
       ),
       EditorField(
@@ -1509,7 +1591,11 @@ Future<void> editCapitalCall(BuildContext context, [CapitalCall? item]) {
 }
 
 Future<void> deleteCapitalCall(BuildContext context, CapitalCall item) {
-  return _delete(context, title: 'Delete this call?', path: '/capital/customers/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this call?',
+    path: '/capital/customers/${item.id}/',
+  );
 }
 
 Future<void> editCapitalLoan(BuildContext context, [CapitalLoan? item]) {
@@ -1523,10 +1609,23 @@ Future<void> editCapitalLoan(BuildContext context, [CapitalLoan? item]) {
         initialText: item?.name ?? '',
         required: true,
       ),
-      EditorField(key: 'phone', label: 'Phone', initialText: item?.phone ?? '', required: true),
+      EditorField(
+        key: 'phone',
+        label: 'Phone',
+        initialText: item?.phone ?? '',
+        required: true,
+      ),
       EditorField(key: 'email', label: 'Email', initialText: item?.email ?? ''),
-      EditorField(key: 'address', label: 'Address', initialText: item?.address ?? ''),
-      EditorField(key: 'loan_type', label: 'Loan type', initialText: item?.type ?? ''),
+      EditorField(
+        key: 'address',
+        label: 'Address',
+        initialText: item?.address ?? '',
+      ),
+      EditorField(
+        key: 'loan_type',
+        label: 'Loan type',
+        initialText: item?.type ?? '',
+      ),
       EditorField(
         key: 'loan_amount',
         label: 'Amount',
@@ -1545,8 +1644,16 @@ Future<void> editCapitalLoan(BuildContext context, [CapitalLoan? item]) {
         kind: EditorKind.number,
         initialText: item?.interestRate == null ? '' : '${item!.interestRate}',
       ),
-      EditorField(key: 'bank_name', label: 'Bank', initialText: item?.bank ?? ''),
-      EditorField(key: 'status', label: 'Status', initialText: item?.status ?? ''),
+      EditorField(
+        key: 'bank_name',
+        label: 'Bank',
+        initialText: item?.bank ?? '',
+      ),
+      EditorField(
+        key: 'status',
+        label: 'Status',
+        initialText: item?.status ?? '',
+      ),
       EditorField(
         key: 'notes',
         label: 'Notes',
@@ -1591,7 +1698,11 @@ Future<void> editCapitalLoan(BuildContext context, [CapitalLoan? item]) {
 }
 
 Future<void> deleteCapitalLoan(BuildContext context, CapitalLoan item) {
-  return _delete(context, title: 'Delete this loan?', path: '/capital/loans/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this loan?',
+    path: '/capital/loans/${item.id}/',
+  );
 }
 
 Future<void> editCapitalService(BuildContext context, [CapitalService? item]) {
@@ -1605,7 +1716,12 @@ Future<void> editCapitalService(BuildContext context, [CapitalService? item]) {
         initialText: item?.name ?? '',
         required: true,
       ),
-      EditorField(key: 'phone', label: 'Phone', initialText: item?.phone ?? '', required: true),
+      EditorField(
+        key: 'phone',
+        label: 'Phone',
+        initialText: item?.phone ?? '',
+        required: true,
+      ),
       EditorField(key: 'email', label: 'Email', initialText: item?.email ?? ''),
       EditorField(
         key: 'business_name',
@@ -1622,7 +1738,11 @@ Future<void> editCapitalService(BuildContext context, [CapitalService? item]) {
         label: 'Financial year',
         initialText: item?.financialYear ?? '',
       ),
-      EditorField(key: 'status', label: 'Status', initialText: item?.status ?? ''),
+      EditorField(
+        key: 'status',
+        label: 'Status',
+        initialText: item?.status ?? '',
+      ),
       EditorField(
         key: 'notes',
         label: 'Notes',
@@ -1660,7 +1780,11 @@ Future<void> editCapitalService(BuildContext context, [CapitalService? item]) {
 }
 
 Future<void> deleteCapitalService(BuildContext context, CapitalService item) {
-  return _delete(context, title: 'Delete this service?', path: '/capital/services/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this service?',
+    path: '/capital/services/${item.id}/',
+  );
 }
 
 Future<void> editCapitalTask(BuildContext context, [CapitalTask? item]) {
@@ -1668,19 +1792,30 @@ Future<void> editCapitalTask(BuildContext context, [CapitalTask? item]) {
     context: context,
     title: item == null ? 'Add task' : 'Edit task',
     fields: [
-      EditorField(key: 'title', label: 'Title', initialText: item?.title ?? '', required: true),
+      EditorField(
+        key: 'title',
+        label: 'Title',
+        initialText: item?.title ?? '',
+        required: true,
+      ),
       EditorField(
         key: 'description',
         label: 'Description',
         kind: EditorKind.lines,
         initialText: item?.description ?? '',
       ),
-      EditorField(key: 'status', label: 'Status', initialText: item?.status ?? ''),
+      EditorField(
+        key: 'status',
+        label: 'Status',
+        initialText: item?.status ?? '',
+      ),
       EditorField(
         key: 'priority',
         label: 'Priority',
         kind: EditorKind.choice,
-        initialText: item?.priority.isNotEmpty == true ? item!.priority : 'medium',
+        initialText: item?.priority.isNotEmpty == true
+            ? item!.priority
+            : 'medium',
         choices: _keeping(_priorities, item?.priority ?? ''),
       ),
       EditorField(
@@ -1719,7 +1854,11 @@ Future<void> editCapitalTask(BuildContext context, [CapitalTask? item]) {
 }
 
 Future<void> deleteCapitalTask(BuildContext context, CapitalTask item) {
-  return _delete(context, title: 'Delete this task?', path: '/capital/tasks/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete this task?',
+    path: '/capital/tasks/${item.id}/',
+  );
 }
 
 Future<void> editCompany(BuildContext context, [AdminCompany? item]) {
@@ -1727,8 +1866,18 @@ Future<void> editCompany(BuildContext context, [AdminCompany? item]) {
     context: context,
     title: item == null ? 'Add company' : 'Edit company',
     fields: [
-      EditorField(key: 'name', label: 'Name', initialText: item?.name ?? '', required: true),
-      EditorField(key: 'code', label: 'Code', initialText: item?.code ?? '', required: true),
+      EditorField(
+        key: 'name',
+        label: 'Name',
+        initialText: item?.name ?? '',
+        required: true,
+      ),
+      EditorField(
+        key: 'code',
+        label: 'Code',
+        initialText: item?.code ?? '',
+        required: true,
+      ),
       EditorField(
         key: 'is_active',
         label: 'Active',
@@ -1754,7 +1903,11 @@ Future<void> editCompany(BuildContext context, [AdminCompany? item]) {
 
 Future<void> deleteCompany(BuildContext context, AdminCompany item) {
   if (item.id == 1 || item.id == 2 || item.id == 3) return Future.value();
-  return _delete(context, title: 'Delete ${item.name}?', path: '/auth/companies/${item.id}/');
+  return _delete(
+    context,
+    title: 'Delete ${item.name}?',
+    path: '/auth/companies/${item.id}/',
+  );
 }
 
 Future<void> createUser(BuildContext context, {int? companyId}) {
@@ -1794,7 +1947,11 @@ Future<void> createUser(BuildContext context, {int? companyId}) {
           required: true,
         ),
       EditorField(key: 'designation', label: 'Designation'),
-      EditorField(key: 'joining_date', label: 'Joining date', kind: EditorKind.date),
+      EditorField(
+        key: 'joining_date',
+        label: 'Joining date',
+        kind: EditorKind.date,
+      ),
     ],
     onSave: (values) {
       if (values['password'] != values['password_confirm']) {
@@ -1833,11 +1990,20 @@ Future<void> editUser(BuildContext context, AdminPerson person) {
     context: context,
     title: 'Edit ${person.name}',
     fields: [
-      EditorField(key: 'first_name', label: 'First name', initialText: first, required: true),
+      EditorField(
+        key: 'first_name',
+        label: 'First name',
+        initialText: first,
+        required: true,
+      ),
       EditorField(key: 'last_name', label: 'Last name', initialText: last),
       EditorField(key: 'email', label: 'Email', initialText: person.email),
       EditorField(key: 'phone', label: 'Phone', initialText: person.phone),
-      EditorField(key: 'designation', label: 'Designation', initialText: person.designation),
+      EditorField(
+        key: 'designation',
+        label: 'Designation',
+        initialText: person.designation,
+      ),
       EditorField(
         key: 'role',
         label: 'Role',
@@ -1874,7 +2040,11 @@ Future<void> toggleUser(BuildContext context, AdminPerson person) {
 Future<void> deleteUser(BuildContext context, AdminPerson person) {
   final id = person.recordId;
   if (id == null) return Future.value();
-  return _delete(context, title: 'Delete ${person.name}?', path: '/auth/users/$id/delete/');
+  return _delete(
+    context,
+    title: 'Delete ${person.name}?',
+    path: '/auth/users/$id/delete/',
+  );
 }
 
 Future<void> approveUser(BuildContext context, AdminPerson person) {
@@ -1894,10 +2064,27 @@ Future<void> editBranding(BuildContext context, AppBranding branding) {
     context: context,
     title: 'Edit branding',
     fields: [
-      EditorField(key: 'app_name', label: 'App name', initialText: branding.name, required: true),
-      EditorField(key: 'primary_color', label: 'Primary color', initialText: branding.primary),
-      EditorField(key: 'accent_color', label: 'Accent color', initialText: branding.accent),
-      EditorField(key: 'sidebar_color', label: 'Sidebar color', initialText: branding.sidebar),
+      EditorField(
+        key: 'app_name',
+        label: 'App name',
+        initialText: branding.name,
+        required: true,
+      ),
+      EditorField(
+        key: 'primary_color',
+        label: 'Primary color',
+        initialText: branding.primary,
+      ),
+      EditorField(
+        key: 'accent_color',
+        label: 'Accent color',
+        initialText: branding.accent,
+      ),
+      EditorField(
+        key: 'sidebar_color',
+        label: 'Sidebar color',
+        initialText: branding.sidebar,
+      ),
       EditorField(
         key: 'custom_css',
         label: 'Custom CSS',
@@ -1929,8 +2116,14 @@ Future<void> resetBranding(BuildContext context) async {
       title: const Text('Reset branding?'),
       content: const Text('This restores the saved branding on the live site.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Reset')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Reset'),
+        ),
       ],
     ),
   );
@@ -2028,7 +2221,8 @@ Future<void> importGroupTasks(BuildContext context) {
     lookups: {
       'project_id': {
         for (final project in projects)
-          if (project.name.trim().isNotEmpty) importKey(project.name): project.id,
+          if (project.name.trim().isNotEmpty)
+            importKey(project.name): project.id,
       },
     },
   );
@@ -2081,7 +2275,8 @@ Future<String?> _write(
 }) {
   return runWithAdminBusy(
     context,
-    () => AppScope.of(context).writeAdmin(method: method, path: path, body: body),
+    () =>
+        AppScope.of(context).writeAdmin(method: method, path: path, body: body),
   );
 }
 
@@ -2108,7 +2303,10 @@ Future<void> _delete(
       title: Text(title),
       content: const Text('This removes the record from the live site.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
           child: Text('Delete', style: TextStyle(color: context.colors.danger)),
@@ -2131,8 +2329,14 @@ Future<bool> _confirm(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Convert')),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Convert'),
+        ),
       ],
     ),
   );
@@ -2154,7 +2358,10 @@ Future<String?> _ask(
         decoration: InputDecoration(labelText: label),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context, controller.text),
           child: const Text('Reject'),

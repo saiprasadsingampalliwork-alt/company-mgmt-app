@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/connects_colors.dart';
+import 'connects_icon.dart';
 
 class ConnectsButton extends StatelessWidget {
   const ConnectsButton({
@@ -25,7 +26,9 @@ class ConnectsButton extends StatelessWidget {
   final bool iconAtEnd;
 
   Widget _labelRow(Color textColor) {
-    final glyph = icon == null ? null : Icon(icon, size: 18, color: textColor);
+    final glyph = icon == null
+        ? null
+        : ConnectsIcon(icon!, size: 18, color: textColor);
     return Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,

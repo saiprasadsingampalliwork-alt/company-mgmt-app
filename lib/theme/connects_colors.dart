@@ -38,21 +38,21 @@ class ConnectsColors extends ThemeExtension<ConnectsColors> {
   final Color drawer;
 
   static const light = ConnectsColors(
-    background: Color(0xFFF2F4F1),
+    background: Color(0xFFF6F7F9),
     surface: Color(0xFFFFFFFF),
-    raised: Color(0xFFF3F5F2),
-    border: Color(0xFFD9E1DB),
-    textPrimary: Color(0xFF1B2B23),
-    textSecondary: Color(0xFF5F7A6B),
-    textMuted: Color(0xFF8CA295),
-    primary: Color(0xFF124DA3),
-    primaryText: Color(0xFF124DA3),
-    success: Color(0xFF1F9D55),
-    warning: Color(0xFFF97316),
-    danger: Color(0xFFE5383B),
-    caution: Color(0xFFD49A00),
-    accent: Color(0xFF9333EA),
-    drawer: Color(0xFF261840),
+    raised: Color(0xFFF1F3F6),
+    border: Color(0xFFE4E7EC),
+    textPrimary: Color(0xFF101828),
+    textSecondary: Color(0xFF475467),
+    textMuted: Color(0xFF8A94A6),
+    primary: Color(0xFF1E4FD8),
+    primaryText: Color(0xFF1E4FD8),
+    success: Color(0xFF16A34A),
+    warning: Color(0xFFEA7A0C),
+    danger: Color(0xFFDC3B3F),
+    caution: Color(0xFFCA8A04),
+    accent: Color(0xFF7C3AED),
+    drawer: Color(0xFFFFFFFF),
   );
 
   static const dark = ConnectsColors(

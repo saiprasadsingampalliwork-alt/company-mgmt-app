@@ -162,7 +162,7 @@ class _LeavesScreenState extends State<LeavesScreen> {
                 onPressed: () => setState(() {
                   _visible = DateTime(_visible.year, _visible.month - 1);
                 }),
-                icon: const Icon(Icons.chevron_left),
+                icon: const ConnectsIcon(Icons.chevron_left),
               ),
               Expanded(
                 child: Column(
@@ -189,7 +189,7 @@ class _LeavesScreenState extends State<LeavesScreen> {
                 onPressed: () => setState(() {
                   _visible = DateTime(_visible.year, _visible.month + 1);
                 }),
-                icon: const Icon(Icons.chevron_right),
+                icon: const ConnectsIcon(Icons.chevron_right),
               ),
             ],
           ),
@@ -257,43 +257,42 @@ class _LeaveCard extends StatelessWidget {
       'Rejected' => colors.danger,
       _ => colors.warning,
     };
-    return ConnectsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  leave.type,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+    return ConnectsRecord(
+      title: leave.type,
+      leading: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.soften(color, 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: SizedBox(
+          width: 38,
+          height: 38,
+          child: ConnectsIcon(Icons.event_busy, size: 18, color: color),
+        ),
+      ),
+      tags: [ConnectsStatusChip(label: leave.status, color: color)],
+      subtitle: Text(
+        '${formatFullDate(leave.start)} – ${formatFullDate(leave.end)} · ${inclusiveDays(leave.start, leave.end)} day(s)',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      details: [leave.reason],
+      footer: leave.documentName == null
+          ? null
+          : Row(
+              children: [
+                ConnectsIcon(Icons.attach_file, size: 14, color: colors.textMuted),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    leave.documentName!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: colors.textMuted),
                   ),
                 ),
-              ),
-              ConnectsStatusChip(label: leave.status, color: color),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${formatFullDate(leave.start)} – ${formatFullDate(leave.end)} · ${inclusiveDays(leave.start, leave.end)} day(s)',
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            leave.reason,
-            style: TextStyle(fontSize: 12, color: colors.textPrimary),
-          ),
-          if (leave.documentName != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              leave.documentName!,
-              style: TextStyle(fontSize: 11, color: colors.textMuted),
+              ],
             ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -377,7 +376,7 @@ class _ApplyLeaveFormState extends State<ApplyLeaveForm> {
                 'travel.png',
               ])
                 ListTile(
-                  leading: const Icon(Icons.insert_drive_file_outlined),
+                  leading: const ConnectsIcon(Icons.insert_drive_file_outlined),
                   title: Text(name),
                   onTap: () => Navigator.pop(context, name),
                 ),
@@ -481,7 +480,7 @@ class _ApplyLeaveFormState extends State<ApplyLeaveForm> {
                   child: _document == null
                       ? Column(
                           children: [
-                            Icon(
+                            ConnectsIcon(
                               Icons.upload_outlined,
                               color: colors.textSecondary,
                             ),
@@ -498,7 +497,7 @@ class _ApplyLeaveFormState extends State<ApplyLeaveForm> {
                         )
                       : Row(
                           children: [
-                            Icon(
+                            ConnectsIcon(
                               Icons.insert_drive_file_outlined,
                               color: colors.primary,
                             ),
@@ -507,7 +506,7 @@ class _ApplyLeaveFormState extends State<ApplyLeaveForm> {
                             IconButton(
                               tooltip: 'Remove file',
                               onPressed: () => setState(() => _document = null),
-                              icon: const Icon(Icons.close, size: 18),
+                              icon: const ConnectsIcon(Icons.close, size: 18),
                             ),
                           ],
                         ),

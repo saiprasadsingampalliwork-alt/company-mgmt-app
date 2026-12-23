@@ -446,66 +446,23 @@ class _CallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final tone = _statusTone(call.status, colors);
-    return ConnectsCard(
+    final name = call.name.isEmpty ? 'Unnamed call' : call.name;
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  call.name.isEmpty ? 'Unnamed call' : call.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(label: call.statusLabel, tone: tone),
-            ],
-          ),
-          if (call.phone.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            ConnectsPhone(
-              call.phone,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  call.interestLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              if (call.converted) ...[
-                const SizedBox(width: 8),
-                _Pill(label: 'Converted', tone: colors.success),
-              ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            call.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${call.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-        ],
-      ),
+      tags: [
+        _Pill(label: call.statusLabel, tone: _statusTone(call.status, colors)),
+        if (call.converted) _Pill(label: 'Converted', tone: colors.success),
+      ],
+      subtitle: call.phone.isEmpty
+          ? null
+          : ConnectsPhone(call.phone, style: const TextStyle(fontSize: 13)),
+      details: [
+        if (call.interestLabel != 'Not Decided') call.interestLabel,
+      ],
+      footer: ConnectsAssignee(call.assignee),
     );
   }
 }
@@ -554,7 +511,7 @@ class _CallDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -634,22 +591,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 

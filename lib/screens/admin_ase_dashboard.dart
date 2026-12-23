@@ -35,8 +35,9 @@ class AdminAseDashboard extends StatelessWidget {
     ].take(5).toList();
     return ConnectsPage(
       children: [
-        const ConnectsSectionLabel('Call Activity'),
+        const ConnectsGroupLabel('Call Activity'),
         ConnectsGrid(
+          gap: 8,
           children: [
             _Metric(
               label: 'Total Calls',
@@ -74,8 +75,9 @@ class AdminAseDashboard extends StatelessWidget {
             ),
           ],
         ),
-        const ConnectsSectionLabel('Lead Pipeline'),
+        const ConnectsGroupLabel('Lead Pipeline'),
         ConnectsGrid(
+          gap: 8,
           children: [
             _Metric(
               label: 'Total Leads',
@@ -117,24 +119,14 @@ class AdminAseDashboard extends StatelessWidget {
             ),
           ],
         ),
-        ConnectsCard(
+        _Panel(
+          title: 'Lead Status Distribution',
+          icon: Icons.donut_large_outlined,
+          color: colors.accent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Lead Status Distribution',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${_commas(leads)} total leads',
-                style: TextStyle(fontSize: 12, color: colors.textSecondary),
-              ),
-              const SizedBox(height: 12),
+              _Caption('${_commas(leads)} total leads'),
               if (slices.isEmpty)
                 Text(
                   'No ASE leads data',
@@ -145,24 +137,14 @@ class AdminAseDashboard extends StatelessWidget {
             ],
           ),
         ),
-        ConnectsCard(
+        _Panel(
+          title: 'Call Status Distribution',
+          icon: Icons.bar_chart_outlined,
+          color: colors.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Call Status Distribution',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${_commas(calls)} total calls',
-                style: TextStyle(fontSize: 12, color: colors.textSecondary),
-              ),
-              const SizedBox(height: 12),
+              _Caption('${_commas(calls)} total calls'),
               _Bar(
                 label: 'Answered',
                 count: answered,
@@ -192,11 +174,14 @@ class AdminAseDashboard extends StatelessWidget {
                 count: skipped,
                 total: calls,
                 color: colors.textMuted,
+                last: true,
               ),
             ],
           ),
         ),
+        const ConnectsGroupLabel('Tasks & Follow-ups'),
         ConnectsGrid(
+          gap: 8,
           children: [
             _Metric(
               label: 'Total Tasks',
@@ -263,14 +248,79 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ConnectsStatCard(
+      label: label,
+      value: value,
+      subtitle: note,
+      color: color,
+      icon: icon,
       onTap: () => AppScope.of(context).openAdmin(destination),
-      child: ConnectsStatCard(
-        label: label,
-        value: value,
-        subtitle: note,
-        color: color,
-        icon: icon,
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.child,
+    this.action,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color color;
+  final Widget child;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConnectsCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ConnectsIcon(icon, size: 16, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              ?action,
+            ],
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 11, color: context.colors.textMuted),
       ),
     );
   }
@@ -293,56 +343,66 @@ class _Donut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      children: [
-        SizedBox(
-          width: 168,
-          height: 168,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size.square(168),
-                painter: _DonutPainter(slices: slices),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
+    final ring = SizedBox(
+      width: 116,
+      height: 116,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: const Size.square(116),
+            painter: _DonutPainter(slices: slices),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(26),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
                     _commas(total),
+                    maxLines: 1,
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
                       color: colors.textPrimary,
                     ),
                   ),
-                  Text(
-                    'Total',
-                    style: TextStyle(fontSize: 11, color: colors.textMuted),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        for (var index = 0; index < slices.length; index += 2) ...[
-          if (index > 0) const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _Legend(slice: slices[index], total: total),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: index + 1 < slices.length
-                    ? _Legend(slice: slices[index + 1], total: total)
-                    : const SizedBox.shrink(),
-              ),
-            ],
+                ),
+                Text(
+                  'Total',
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 10, color: colors.textMuted),
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+    );
+    final legend = Column(
+      children: [
+        for (var index = 0; index < slices.length; index++) ...[
+          if (index > 0) const SizedBox(height: 7),
+          _Legend(slice: slices[index], total: total),
+        ],
       ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 280) {
+          return Column(children: [ring, const SizedBox(height: 12), legend]);
+        }
+        return Row(
+          children: [
+            ring,
+            const SizedBox(width: 16),
+            Expanded(child: legend),
+          ],
+        );
+      },
     );
   }
 }
@@ -355,20 +415,43 @@ class _Legend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Row(
       children: [
-        Container(
-          width: 10,
-          height: 10,
+        DecoratedBox(
           decoration: BoxDecoration(color: slice.color, shape: BoxShape.circle),
+          child: const SizedBox(width: 8, height: 8),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            '${slice.label} ${_commas(slice.value)} (${_percent(slice.value, total)}%)',
-            maxLines: 2,
+            slice.label,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: _commas(slice.value),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                ),
+              ),
+              TextSpan(
+                text: '  ${_percent(slice.value, total)}%',
+                style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
       ],
@@ -385,19 +468,27 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final total = slices.fold<int>(0, (sum, slice) => sum + slice.value);
     if (total <= 0) return;
-    const stroke = 22.0;
+    final stroke = size.width * 0.15;
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.butt;
     final rect = Rect.fromCircle(
       center: size.center(Offset.zero),
       radius: size.width / 2 - stroke / 2,
     );
+    final gap = slices.length > 1 ? 3 * math.pi / 180 : 0.0;
     var start = -math.pi / 2;
     for (final slice in slices) {
       final sweep = slice.value / total * math.pi * 2;
       paint.color = slice.color;
-      canvas.drawArc(rect, start, sweep, false, paint);
+      canvas.drawArc(
+        rect,
+        start + gap / 2,
+        math.max(0.0, sweep - gap),
+        false,
+        paint,
+      );
       start += sweep;
     }
   }
@@ -413,62 +504,68 @@ class _Bar extends StatelessWidget {
     required this.count,
     required this.total,
     required this.color,
+    this.last = false,
   });
 
   final String label;
   final int count;
   final int total;
   final Color color;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final share = total == 0 ? 0.0 : count / total;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: last ? 0 : 10),
       child: Column(
         children: [
           Row(
             children: [
-              Container(
-                width: 8,
-                height: 8,
+              DecoratedBox(
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: const SizedBox(width: 8, height: 8),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, color: colors.textSecondary),
                 ),
               ),
               Text(
                 _commas(count),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               SizedBox(
-                width: 40,
+                width: 38,
                 child: Text(
                   '${_percent(count, total)}%',
                   textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 12, color: colors.textMuted),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: colors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: LinearProgressIndicator(
               value: share,
-              minHeight: 6,
-              backgroundColor: colors.border,
+              minHeight: 5,
+              backgroundColor: colors.raised,
               color: color,
             ),
           ),
@@ -487,67 +584,38 @@ class _Team extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final shown = people.take(5).toList();
-    return ConnectsCard(
+    return _Panel(
+      title: 'Team Performance',
+      icon: Icons.groups_outlined,
+      color: colors.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Team Performance',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${people.length} team members · Today',
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          const SizedBox(height: 10),
+          _Caption('${people.length} team members · Today'),
           for (final person in shown) ...[
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: colors.primary,
-                  child: Text(
-                    person.name.isEmpty ? 'U' : person.name[0].toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
+            _Line(
+              leading: ConnectsAvatar(
+                name: person.name.isEmpty ? 'U' : person.name,
+                size: 30,
+              ),
+              title: person.name,
+              detail:
+                  '${person.callsToday} calls · ${person.answeredToday} answered',
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Rate(rate: person.answeredRate),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${person.conversionsThisWeek}↗',
+                    style: TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
+                      color: colors.accent,
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        person.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        '${person.callsToday} calls · ${person.answeredToday} answered',
-                        style: TextStyle(fontSize: 11, color: colors.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-                _Rate(rate: person.answeredRate),
-                const SizedBox(width: 8),
-                Text(
-                  '${person.conversionsThisWeek}↗',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: colors.accent,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (person != shown.last) const SizedBox(height: 10),
           ],
@@ -570,23 +638,7 @@ class _Rate extends StatelessWidget {
         : rate >= 50
         ? colors.caution
         : colors.danger;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.soften(color),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Text(
-          '$rate%',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: '$rate%', color: color);
   }
 }
 
@@ -599,37 +651,33 @@ class _ReminderBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final now = DateTime.now();
-    return ConnectsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Reminders',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-              ),
-              TextButton(
-                onPressed: () => AppScope.of(context).openAdmin('group-leads'),
-                child: const Text('View all'),
-              ),
-            ],
-          ),
-          if (items.isEmpty)
-            Text(
+    return _Panel(
+      title: 'Reminders',
+      icon: Icons.notifications_active_outlined,
+      color: colors.warning,
+      action: TextButton(
+        onPressed: () => AppScope.of(context).openAdmin('group-leads'),
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: const Text('View all'),
+      ),
+      child: items.isEmpty
+          ? Text(
               'No reminders set',
               style: TextStyle(fontSize: 13, color: colors.textSecondary),
             )
-          else
-            for (final item in items.take(3))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: _ReminderLine(item: item, now: now),
-              ),
-        ],
-      ),
+          : Column(
+              children: [
+                for (final item in items.take(3)) ...[
+                  if (item != items.first) const SizedBox(height: 10),
+                  _ReminderLine(item: item, now: now),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -649,68 +697,30 @@ class _ReminderLine extends StatelessWidget {
       item.phone,
       item.email,
     ].where((part) => part.isNotEmpty).join(' · ');
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (contact.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  contact,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (item.at != null)
-              Text(
-                _clock(item.at!),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            const SizedBox(height: 4),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.soften(tone, 0.12),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: colors.soften(tone, 0.4)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                child: Text(
-                  _when(item.at, now),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: tone,
-                  ),
-                ),
+    return _Line(
+      leading: _TintedIcon(
+        icon: overdue ? Icons.schedule : Icons.notifications_none_outlined,
+        color: overdue ? colors.danger : colors.warning,
+      ),
+      title: item.title,
+      detail: contact.isEmpty ? null : contact,
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (item.at != null)
+            Text(
+              _clock(item.at!),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-          ],
-        ),
-      ],
+          const SizedBox(height: 3),
+          ConnectsStatusChip(label: _when(item.at, now), color: tone),
+        ],
+      ),
     );
   }
 }
@@ -723,34 +733,100 @@ class _BirthdayBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Birthdays',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          if (items.isEmpty)
-            Text(
+    return _Panel(
+      title: 'Birthdays',
+      icon: Icons.card_giftcard_outlined,
+      color: colors.accent,
+      child: items.isEmpty
+          ? Text(
               'No upcoming birthdays',
               style: TextStyle(fontSize: 13, color: colors.textSecondary),
             )
-          else
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  item.title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+          : Column(
+              children: [
+                for (var index = 0; index < items.length; index++) ...[
+                  if (index > 0) const SizedBox(height: 10),
+                  _Line(
+                    leading: ConnectsAvatar(name: items[index].title, size: 28),
+                    title: items[index].title,
                   ),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+class _TintedIcon extends StatelessWidget {
+  const _TintedIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.soften(color, 0.12),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      child: SizedBox(
+        width: 28,
+        height: 28,
+        child: ConnectsIcon(icon, size: 15, color: color),
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({
+    required this.leading,
+    required this.title,
+    this.detail,
+    this.trailing,
+  });
+
+  final Widget leading;
+  final String title;
+  final String? detail;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      children: [
+        leading,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
                 ),
               ),
-        ],
-      ),
+              if (detail != null) ...[
+                const SizedBox(height: 1),
+                Text(
+                  detail!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: colors.textMuted),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ],
     );
   }
 }

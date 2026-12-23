@@ -117,18 +117,20 @@ class _ActivityRow extends StatelessWidget {
     };
     final time = TimeOfDay.fromDateTime(entry.at).format(context);
     return ConnectsCard(
+      padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+      shadow: false,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.soften(tone, 0.14),
-              borderRadius: BorderRadius.circular(12),
+              color: colors.soften(tone, 0.12),
+              borderRadius: BorderRadius.circular(8),
             ),
             child: SizedBox(
-              width: 36,
-              height: 36,
-              child: Icon(icon, size: 18, color: tone),
+              width: 28,
+              height: 28,
+              child: ConnectsIcon(icon, size: 15, color: tone),
             ),
           ),
           const SizedBox(width: 10),
@@ -138,7 +140,11 @@ class _ActivityRow extends StatelessWidget {
               children: [
                 Text.rich(
                   TextSpan(
-                    style: const TextStyle(fontSize: 13, height: 1.35),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.3,
+                      color: colors.textPrimary,
+                    ),
                     children: [
                       TextSpan(
                         text: entry.actor,
@@ -147,12 +153,18 @@ class _ActivityRow extends StatelessWidget {
                       TextSpan(text: ' ${entry.action}'),
                     ],
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  entry.target,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
+                if (entry.target.trim().isNotEmpty) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    entry.target,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: colors.textMuted),
+                  ),
+                ],
               ],
             ),
           ),

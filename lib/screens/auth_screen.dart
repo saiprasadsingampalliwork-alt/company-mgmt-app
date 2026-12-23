@@ -174,7 +174,7 @@ class _PortalCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.chevron_right, color: colors.textMuted),
+            ConnectsIcon(Icons.chevron_right, color: colors.textMuted),
           ],
         ),
       ),

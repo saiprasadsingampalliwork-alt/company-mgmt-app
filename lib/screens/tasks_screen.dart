@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../state/app_model.dart';
 import '../theme/connects_theme.dart';
 import '../utils/format.dart';
+import 'admin_editor.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -138,128 +139,69 @@ class _TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _Meta(icon: Icons.apartment_outlined, text: task.company),
-                const SizedBox(height: 2),
-                _Meta(icon: Icons.person_outline, text: task.assignee),
-                const SizedBox(height: 2),
-                _Meta(
-                  icon: Icons.calendar_today_outlined,
-                  text: formatFullDate(task.due),
-                ),
-              ],
-            ),
+    final tone = taskStatusColor(task.status, colors);
+    final icon = switch (task.status) {
+      'Completed' => Icons.task_alt,
+      'Pending' => Icons.radio_button_unchecked,
+      _ => Icons.timelapse,
+    };
+    return ConnectsRecord(
+      title: task.title,
+      leading: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.soften(tone, 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: SizedBox(
+          width: 38,
+          height: 38,
+          child: ConnectsIcon(icon, size: 18, color: tone),
+        ),
+      ),
+      onTap: () => showConnectsSheet(context, _TaskDetail(task: task)),
+      actions: ConnectsActionMenu(
+        entries: [
+          ConnectsMenuEntry(
+            'Edit',
+            Icons.edit_outlined,
+            colors.textPrimary,
+            () => showConnectsSheet(context, _TaskForm(existing: task)),
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _TaskAction(
-                    tooltip: 'View',
-                    icon: Icons.visibility_outlined,
-                    onPressed: () =>
-                        showConnectsSheet(context, _TaskDetail(task: task)),
-                  ),
-                  _TaskAction(
-                    tooltip: 'Edit',
-                    icon: Icons.edit_outlined,
-                    onPressed: () =>
-                        showConnectsSheet(context, _TaskForm(existing: task)),
-                  ),
-                  _TaskAction(
-                    tooltip: 'Delete',
-                    icon: Icons.delete_outline,
-                    color: colors.danger,
-                    onPressed: () => _confirmDelete(context, task),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ConnectsStatusChip(
-                label: task.priority,
-                color: taskPriorityColor(task.priority, colors),
-              ),
-              const SizedBox(height: 6),
-              ConnectsStatusChip(
-                label: taskStatusLabel(task.status),
-                color: taskStatusColor(task.status, colors),
-              ),
-            ],
+          ConnectsMenuEntry(
+            'Delete',
+            Icons.delete_outline,
+            colors.danger,
+            () => _confirmDelete(context, task),
+            destructive: true,
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Meta extends StatelessWidget {
-  const _Meta({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: colors.textMuted),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
+      subtitle: ConnectsInline(
+        children: [
+          Text(formatFullDate(task.due)),
+          if (task.company.trim().isNotEmpty)
+            Text(task.company, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+      footer: Row(
+        children: [
+          Expanded(child: ConnectsAssignee(task.assignee)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: ConnectsStatusChip(
+              label: task.priority,
+              color: taskPriorityColor(task.priority, colors),
+            ),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _TaskAction extends StatelessWidget {
-  const _TaskAction({
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-    this.color,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onPressed;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      icon: Icon(icon, size: 18, color: color ?? context.colors.textSecondary),
+          const SizedBox(width: 6),
+          Flexible(
+            child: ConnectsStatusChip(
+              label: taskStatusLabel(task.status),
+              color: tone,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -578,7 +520,7 @@ class _TaskFilterButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Icon(
+                ConnectsIcon(
                   Icons.filter_list,
                   size: 18,
                   color: active ? colors.primary : colors.textPrimary,

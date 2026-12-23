@@ -84,7 +84,7 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.calendar_today_outlined, size: 16),
+                  const ConnectsIcon(Icons.calendar_today_outlined, size: 16),
                   const SizedBox(width: 6),
                   const Expanded(
                     child: Text(
@@ -115,7 +115,7 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                       minHeight: 36,
                     ),
                     onPressed: () => _shift(-1),
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const ConnectsIcon(Icons.chevron_left),
                   ),
                   Expanded(
                     child: Text(
@@ -137,7 +137,7 @@ class _HolidaysScreenState extends State<HolidaysScreen> {
                       minHeight: 36,
                     ),
                     onPressed: () => _shift(1),
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const ConnectsIcon(Icons.chevron_right),
                   ),
                 ],
               ),

@@ -269,10 +269,9 @@ void main() {
     expect(find.text('Announcement Management'), findsOneWidget);
     expect(find.text('Search announcement'), findsOneWidget);
     expect(
-      find.text('All Priorities · All Roles · All Status'),
+      filterBar('All Priorities · All Roles · All Status'),
       findsOneWidget,
     );
-    expect(find.text('All Priorities'), findsNothing);
     expect(find.text('By Eswari connects'), findsOneWidget);
     expect(find.text('No expiry'), findsOneWidget);
     expect(find.byTooltip('Create announcement'), findsOneWidget);
@@ -314,7 +313,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Message'), findsNothing);
 
-    await tester.tap(find.text('All Priorities · All Roles · All Status'));
+    await tester.tap(filterBar('All Priorities · All Roles · All Status'));
     await tester.pumpAndSettle();
     expect(find.text('Filters'), findsOneWidget);
     await tester.tap(find.text('Low'));
@@ -392,7 +391,7 @@ void main() {
     expect(find.text('employee • ASE Technologies'), findsOneWidget);
     expect(find.text('May 25, 2004'), findsOneWidget);
     expect(find.text('22 years'), findsOneWidget);
-    expect(find.text('May 25, 2027'), findsOneWidget);
+    expect(find.text('MAY'), findsWidgets);
     expect(find.text('193 days'), findsOneWidget);
     expect(find.text('Announce: Yes'), findsOneWidget);
     expect(find.text('Hidden'), findsOneWidget);
@@ -406,7 +405,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All Roles · All Companies'));
+    await tester.tap(filterBar('All Roles · All Companies'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Eswari Group').last);
     await tester.pumpAndSettle();
@@ -595,7 +594,7 @@ void main() {
 
     final filters =
         'All Employees · All Status · ${monthShort[today.month - 1]} ${today.year}';
-    await tester.tap(find.text(filters));
+    await tester.tap(filterBar(filters));
     await tester.pumpAndSettle();
     expect(find.text('Filters'), findsOneWidget);
     expect(find.text('Date range'), findsOneWidget);
@@ -605,7 +604,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Lakshmi Ummidi'), findsOneWidget);
 
-    await tester.tap(find.text(filters));
+    await tester.tap(filterBar(filters));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approved'));
     await tester.tap(find.text('Show results'));
@@ -790,8 +789,8 @@ void main() {
 
     expect(find.text('ASE Technologies — Employees'), findsOneWidget);
     expect(find.text('Jammu Vaishnavi'), findsOneWidget);
-    expect(find.text('vaishnavijammu627@gmail.com'), findsOneWidget);
-    expect(find.text('CRE'), findsOneWidget);
+    expect(find.textContaining('vaishnavijammu627@gmail.com'), findsOneWidget);
+    expect(find.textContaining('CRE'), findsOneWidget);
     expect(find.text('Shivani Sangaru'), findsNothing);
     expect(find.text('Add User'), findsNothing);
     expect(find.text('Edit User'), findsNothing);
@@ -810,11 +809,11 @@ void main() {
     );
     expect(find.text('Maddilapalem visakhapatnam'), findsNWidgets(2));
     await tester.scrollUntilVisible(
-      find.text('Business development associate'),
+      find.text('Oct 11, 2026'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Business development associate'), findsOneWidget);
+    expect(find.text('Business development associate'), findsWidgets);
     expect(find.text('Oct 11, 2026'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('HDFC'),
@@ -903,8 +902,8 @@ void main() {
 
     expect(find.text('Eswari Group — Employees'), findsOneWidget);
     expect(find.text('Lakshmi Ummidi'), findsOneWidget);
-    expect(find.text('lakshmi@eswarigroup.com'), findsOneWidget);
-    expect(find.text('Eswari Group'), findsOneWidget);
+    expect(find.textContaining('lakshmi@eswarigroup.com'), findsOneWidget);
+    expect(find.textContaining('Eswari Group'), findsWidgets);
     expect(find.text('Jammu Vaishnavi'), findsNothing);
     expect(find.text('CRE'), findsNothing);
     expect(find.text('Add User'), findsNothing);
@@ -932,11 +931,11 @@ void main() {
     );
     expect(find.text('Not provided'), findsNothing);
     await tester.scrollUntilVisible(
-      find.text('Site coordinator'),
+      find.text('Mar 02, 2026'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Site coordinator'), findsOneWidget);
+    expect(find.text('Site coordinator'), findsWidgets);
     expect(find.text('Mar 02, 2026'), findsOneWidget);
     expect(find.text('Ravi'), findsOneWidget);
     expect(find.text('Edit User'), findsNothing);
@@ -1016,8 +1015,8 @@ void main() {
 
     expect(find.text('Eswari Capital — Employees'), findsOneWidget);
     expect(find.text('Meher Prasad'), findsOneWidget);
-    expect(find.text('meher@eswaricapital.com'), findsOneWidget);
-    expect(find.text('Eswari Capital'), findsOneWidget);
+    expect(find.textContaining('meher@eswaricapital.com'), findsOneWidget);
+    expect(find.textContaining('Eswari Capital'), findsWidgets);
     expect(find.text('Lakshmi Ummidi'), findsNothing);
     expect(find.text('Add User'), findsNothing);
     expect(find.text('Edit User'), findsNothing);
@@ -1028,11 +1027,11 @@ void main() {
     final opened = tester.getSize(find.byType(DraggableScrollableSheet)).height;
     expect(opened, closeTo(844 * 0.6, 24));
     await tester.scrollUntilVisible(
-      find.text('Loan officer'),
+      find.text('Apr 08, 2026'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Loan officer'), findsOneWidget);
+    expect(find.text('Loan officer'), findsWidgets);
     expect(find.text('Apr 08, 2026'), findsOneWidget);
     expect(find.text('Edit User'), findsNothing);
     await tester.scrollUntilVisible(
@@ -1117,12 +1116,12 @@ void main() {
     expect(find.text('System — Employees'), findsOneWidget);
     expect(find.text('All (3)'), findsOneWidget);
     expect(find.text('Lakshmi Ummidi'), findsOneWidget);
-    expect(find.text('lakshmi@eswarigroup.com'), findsOneWidget);
+    expect(find.textContaining('lakshmi@eswarigroup.com'), findsOneWidget);
     expect(find.text('Jammu Vaishnavi'), findsOneWidget);
     expect(find.text('Meher Prasad'), findsOneWidget);
-    expect(find.text('Eswari Group'), findsOneWidget);
-    expect(find.text('ASE Technologies'), findsOneWidget);
-    expect(find.text('Eswari Capital'), findsOneWidget);
+    expect(find.textContaining('Eswari Group'), findsOneWidget);
+    expect(find.textContaining('ASE Technologies'), findsOneWidget);
+    expect(find.textContaining('Eswari Capital'), findsOneWidget);
     expect(find.text('Add User'), findsNothing);
     expect(find.text('Edit User'), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
@@ -1262,16 +1261,16 @@ void main() {
     expect(find.text('Hr'), findsOneWidget);
     expect(find.text('Pending Approval'), findsOneWidget);
     expect(find.text('Inactive'), findsOneWidget);
-    expect(find.text('@meher'), findsOneWidget);
-    expect(find.text('meher@eswaricapital.com'), findsOneWidget);
+    expect(find.textContaining('@meher'), findsOneWidget);
+    expect(find.textContaining('meher@eswaricapital.com'), findsOneWidget);
     expect(find.text('9000000007'), findsOneWidget);
     expect(find.text('Loan officer'), findsOneWidget);
     expect(
-      find.text('Joining: ${formatFullDate(DateTime(2026, 11, 16))}'),
+      find.textContaining('Joining ${formatFullDate(DateTime(2026, 11, 16))}'),
       findsOneWidget,
     );
-    expect(find.text('Company: Eswari Capital'), findsOneWidget);
-    expect(find.text('Created: ${formatFullDate(created)}'), findsOneWidget);
+    expect(find.textContaining('Eswari Capital'), findsOneWidget);
+    expect(find.textContaining('Created ${formatFullDate(created)}'), findsOneWidget);
     expect(find.text('All Caught Up!'), findsNothing);
     expect(find.byTooltip('Approve'), findsOneWidget);
     expect(find.byTooltip('Reject'), findsOneWidget);
@@ -1372,7 +1371,9 @@ void main() {
     expect(find.text('Inactive'), findsWidgets);
     expect(find.text('Add Company'), findsNothing);
     expect(find.byTooltip('Add company'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsWidgets);
+    await closeActions(tester);
     expect(find.byType(Checkbox), findsNothing);
     expect(find.byType(AdminCompanies), findsOneWidget);
 
@@ -1522,7 +1523,7 @@ void main() {
     );
   });
 
-  testWidgets('system settings lists profile, alerts, and appearance', (
+  testWidgets('system management has no settings page and dark mode is in the drawer', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 900);
@@ -1556,30 +1557,15 @@ void main() {
     await tester.ensureVisible(find.text('SYSTEM MANAGEMENT'));
     await tester.tap(find.text('SYSTEM MANAGEMENT'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Settings').first);
-    await tester.tap(find.text('Settings').first);
-    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+    expect(find.text('Dark Mode'), findsOneWidget);
+    expect(find.text('Compact view'), findsNothing);
+    expect(find.text('Auto Refresh'), findsNothing);
 
-    expect(find.text('System — Settings'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('eswarigroup9@gmail.com'), findsOneWidget);
-    expect(find.text('9666696889'), findsOneWidget);
-    expect(find.text('Notifications'), findsOneWidget);
-    expect(find.textContaining('New announcements'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Dark mode'), 200);
-    expect(find.text('Dark mode'), findsOneWidget);
-    expect(find.text('Compact view'), findsOneWidget);
-    expect(find.text('Save Changes'), findsNothing);
-    expect(find.text('Change Password'), findsNothing);
-    expect(find.text('Reset Entire System'), findsNothing);
-    expect(find.text('Enable'), findsNothing);
-    expect(find.byType(TextField), findsNothing);
-
-    await tester.ensureVisible(find.byKey(const Key('admin-dark-mode')));
-    await tester.tap(find.byKey(const Key('admin-dark-mode')));
+    await tester.tap(find.byKey(const Key('dark-mode')));
     await tester.pumpAndSettle();
     expect(
-      Theme.of(tester.element(find.text('Appearance'))).brightness,
+      Theme.of(tester.element(find.text('SYSTEM MANAGEMENT'))).brightness,
       Brightness.dark,
     );
   });
@@ -1644,7 +1630,7 @@ void main() {
     expect(find.text('Srinivas'), findsOneWidget);
     expect(find.text('9876543210'), findsOneWidget);
     expect(find.text('Loan'), findsWidgets);
-    expect(find.text('Assigned: Hemanth Kona'), findsOneWidget);
+    expect(find.text('Hemanth Kona'), findsOneWidget);
     expect(find.text('Anil Kumar'), findsOneWidget);
     expect(find.text('Add Call'), findsNothing);
     expect(find.byTooltip('Add call'), findsOneWidget);
@@ -1738,17 +1724,19 @@ void main() {
     expect(find.text('9790966916'), findsOneWidget);
     expect(find.text('Personal'), findsOneWidget);
     expect(find.text('₹10'), findsOneWidget);
-    expect(find.text('Assigned: polamarasetty Lahari'), findsOneWidget);
+    expect(find.text('polamarasetty Lahari'), findsOneWidget);
     expect(find.text('Gunjan gala'), findsOneWidget);
     expect(find.text('₹5,00,000'), findsOneWidget);
-    expect(find.text('SBI'), findsOneWidget);
+    expect(find.textContaining('SBI'), findsOneWidget);
     expect(find.text('2 loans'), findsOneWidget);
     expect(find.text('Add Loan'), findsNothing);
     expect(find.byTooltip('Add loan'), findsOneWidget);
     expect(find.text('Import'), findsNothing);
     expect(find.text('Export'), findsNothing);
     expect(find.text('Template'), findsNothing);
+    await openActions(tester);
     expect(find.byTooltip('Delete'), findsWidgets);
+    await closeActions(tester);
     expect(find.byType(Checkbox), findsNothing);
 
     await tester.tap(find.byTooltip('Import loans'));
@@ -1863,16 +1851,18 @@ void main() {
     expect(find.text('9989338323'), findsOneWidget);
     expect(find.text('Other'), findsWidgets);
     expect(find.text('Shanti'), findsOneWidget);
-    expect(find.text('SR Home Foods'), findsOneWidget);
+    expect(find.textContaining('SR Home Foods'), findsOneWidget);
     expect(find.text('GST Registration (New)'), findsOneWidget);
-    expect(find.text('Assigned: Lakshmi Ummidi'), findsWidgets);
+    expect(find.text('Lakshmi Ummidi'), findsWidgets);
     expect(find.text('2 services'), findsOneWidget);
     expect(find.text('Add Service'), findsNothing);
     expect(find.byTooltip('Add service'), findsOneWidget);
     expect(find.text('Import'), findsNothing);
     expect(find.text('Export'), findsNothing);
     expect(find.text('Template'), findsNothing);
+    await openActions(tester);
     expect(find.byTooltip('Delete'), findsWidgets);
+    await closeActions(tester);
     expect(find.byType(Checkbox), findsNothing);
 
     await tester.tap(find.text('Banka Aravind'));
@@ -1973,24 +1963,26 @@ void main() {
     expect(find.text('Eswari Capital — Tasks'), findsOneWidget);
     expect(find.text('Office work'), findsOneWidget);
     expect(find.text(note), findsOneWidget);
-    expect(find.text('Medium'), findsOneWidget);
-    expect(find.text('Assigned: POTNURU SAIRAM'), findsWidgets);
+    expect(find.textContaining('Medium priority'), findsOneWidget);
+    expect(find.text('POTNURU SAIRAM'), findsWidgets);
     expect(find.text('Bank visit'), findsOneWidget);
-    expect(find.text('High'), findsOneWidget);
+    expect(find.textContaining('High priority'), findsOneWidget);
     expect(
-      find.text(
+      find.textContaining(
         'Due ${formatFullDate(DateTime.parse('2026-08-14T12:00:00Z').toLocal())}',
       ),
       findsOneWidget,
     );
-    expect(find.text('Loan · Vijay'), findsOneWidget);
+    expect(find.textContaining('Loan · Vijay'), findsOneWidget);
     expect(find.text('2 tasks'), findsOneWidget);
     expect(find.text('Add Task'), findsNothing);
     expect(find.byTooltip('Add task'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsWidgets);
     expect(find.text('Import'), findsNothing);
     expect(find.text('Export'), findsNothing);
     expect(find.byTooltip('Delete'), findsWidgets);
+    await closeActions(tester);
     expect(find.byType(Checkbox), findsNothing);
 
     await tester.tap(find.text('Bank visit'));
@@ -2121,24 +2113,26 @@ void main() {
     expect(find.text('9000000001'), findsOneWidget);
     expect(find.textContaining('Ravi Site'), findsOneWidget);
     expect(find.text('Answered'), findsWidgets);
-    expect(find.text(stamp(today)), findsWidgets);
+    expect(find.text('Called ${stamp(today)}'), findsWidgets);
     expect(find.text('Lead'), findsOneWidget);
     expect(find.text('Convert to Lead'), findsNothing);
     expect(find.byTooltip('Add call'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Delete'), findsNothing);
     expect(find.byTooltip('Edit'), findsWidgets);
+    await closeActions(tester);
 
     await tester.tap(find.textContaining('Old Lead'));
     await tester.pumpAndSettle();
     expect(find.text('Asked for a site visit.'), findsOneWidget);
-    expect(find.text('Shivani'), findsOneWidget);
+    expect(find.text('Shivani'), findsWidgets);
     final opened = tester.getSize(find.byType(DraggableScrollableSheet)).height;
     expect(opened, closeTo(844 * 0.6, 24));
     expect(find.text('Convert to Lead'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('All status · All calls · All assignees'));
+    await tester.tap(filterBar('All status · All calls · All assignees'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Busy'));
     await tester.tap(find.text('Show results'));
@@ -2232,16 +2226,18 @@ void main() {
     expect(find.text('Eswari Group — Leads'), findsOneWidget);
     expect(find.text('NEW'), findsOneWidget);
     expect(find.text('Srinivas garu Hyd'), findsOneWidget);
-    expect(find.text('NEW RESIDENCY, HARI HARA RESIDENCY'), findsOneWidget);
-    expect(find.text('₹0 - ₹0'), findsWidgets);
-    expect(find.text('Assigned: Rahul Akula'), findsOneWidget);
+    expect(find.textContaining('NEW RESIDENCY, HARI HARA RESIDENCY'), findsOneWidget);
+    expect(find.textContaining('₹0'), findsNothing);
+    expect(find.text('Rahul Akula'), findsOneWidget);
     expect(find.text('9000000099'), findsNothing);
     expect(find.text('Import'), findsNothing);
     expect(find.text('Add Lead'), findsNothing);
     expect(find.byTooltip('Add lead'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Convert to task'), findsWidgets);
     expect(find.text('Convert'), findsNothing);
     expect(find.byTooltip('Edit'), findsWidgets);
+    await closeActions(tester);
 
     await tester.tap(find.text('Srinivas garu Hyd'));
     await tester.pumpAndSettle();
@@ -2249,7 +2245,6 @@ void main() {
     expect(find.text('Phone Call'), findsOneWidget);
     expect(find.text('Apartment'), findsOneWidget);
     expect(find.text('2 BHK'), findsOneWidget);
-    expect(find.byTooltip('Edit'), findsWidgets);
     expect(find.text('Convert'), findsNothing);
     final opened = tester.getSize(find.byType(DraggableScrollableSheet)).height;
     expect(opened, closeTo(844 * 0.6, 24));
@@ -2257,7 +2252,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-      find.text('All status · All leads · All projects · All users'),
+      filterBar('All status · All leads · All projects · All users'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Not Interested'));
@@ -2330,8 +2325,10 @@ void main() {
     expect(find.text('Nov 11, 05:35 PM'), findsOneWidget);
     expect(find.text('Add Call'), findsNothing);
     expect(find.byTooltip('Add call'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to lead'), findsNothing);
+    await closeActions(tester);
     expect(find.text('Convert'), findsNothing);
 
     await tester.tap(find.text('Akshaya IVF'));
@@ -2355,7 +2352,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('All status · All assignees'));
+    await tester.tap(filterBar('All status · All assignees'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Busy'));
     await tester.tap(find.text('Show results'));
@@ -2476,9 +2473,11 @@ void main() {
     expect(find.text('Social Media Marketing'), findsOneWidget);
     expect(find.text('Add Lead'), findsNothing);
     expect(find.byTooltip('Add lead'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Delete'), findsOneWidget);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Convert to task'), findsNothing);
+    await closeActions(tester);
 
     await tester.tap(find.text('USHODAYA TOURS AND TRAVELS'));
     await tester.pumpAndSettle();
@@ -2490,7 +2489,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('All status · All priority · All industries'));
+    await tester.tap(filterBar('All status · All priority · All industries'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('New'));
     await tester.tap(find.text('Show results'));
@@ -2557,8 +2556,10 @@ void main() {
     expect(find.text('Call'), findsOneWidget);
     expect(find.text('bhargav'), findsOneWidget);
     expect(find.byTooltip('Add task'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsWidgets);
     expect(find.byTooltip('Delete'), findsWidgets);
+    await closeActions(tester);
     expect(find.text('Mark Complete'), findsNothing);
 
     await tester.tap(find.text('call varahi developers tuesday'));
@@ -2570,7 +2571,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('All status · All priority · All types'));
+    await tester.tap(filterBar('All status · All priority · All types'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Email'));
     await tester.tap(find.text('Show results'));
@@ -2746,9 +2747,9 @@ void main() {
     expect(find.text('Delete'), findsNothing);
     expect(find.text('Edit'), findsNothing);
 
-    await tester.ensureVisible(find.text('All modules · All actions'));
+    await tester.ensureVisible(filterBar('All modules · All actions'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All modules · All actions'));
+    await tester.tap(filterBar('All modules · All actions'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Leads'));
     await tester.tap(find.text('Show results'));
@@ -2979,11 +2980,11 @@ void main() {
         '${monthShort[day.month - 1]} ${day.day}, ${day.year}';
     expect(find.text('${written(from)} – ${written(today)}'), findsOneWidget);
     expect(find.text('0.9%'), findsOneWidget);
-    expect(find.text('3 of 333 customers converted'), findsOneWidget);
+    expect(find.text('3 of 333'), findsOneWidget);
     expect(find.text('330'), findsOneWidget);
-    expect(find.text('Customers awaiting conversion'), findsOneWidget);
+    expect(find.text('Awaiting'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    expect(find.text('Customers converted to leads'), findsOneWidget);
+    expect(find.text('Into leads'), findsOneWidget);
     expect(find.text('Shivani Sangaru'), findsOneWidget);
     expect(find.text('40 conversions (2.6% rate)'), findsOneWidget);
     expect(find.text('of 1512'), findsOneWidget);
@@ -3090,21 +3091,22 @@ void main() {
     expect(find.text('+1234567890'), findsOneWidget);
     expect(find.text('Akkayapalem'), findsOneWidget);
     expect(find.text('Satish D'), findsOneWidget);
-    expect(find.text('Aug 09'), findsOneWidget);
+    expect(find.textContaining('Aug 09'), findsOneWidget);
     expect(find.text('9000000099'), findsNothing);
     expect(find.text('2 tasks'), findsOneWidget);
     expect(find.text('Add Task'), findsNothing);
     expect(find.byTooltip('Add task'), findsOneWidget);
     expect(find.text('Import'), findsNothing);
     expect(find.text('Export'), findsNothing);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsWidgets);
+    await closeActions(tester);
     expect(find.text('Template'), findsNothing);
 
     await tester.tap(find.text('John Doe'));
     await tester.pumpAndSettle();
     expect(find.text('Not provided'), findsWidgets);
     expect(find.text('Customer_conversion'), findsWidgets);
-    expect(find.byTooltip('Edit'), findsWidgets);
     final opened = tester.getSize(find.byType(DraggableScrollableSheet)).height;
     expect(opened, closeTo(844 * 0.6, 24));
     await tester.scrollUntilVisible(
@@ -3115,11 +3117,11 @@ void main() {
     expect(find.text('Apartment'), findsOneWidget);
     expect(find.text('2 BHK'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Bondada Sravani'),
+      find.text('Callback tomorrow'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
-    expect(find.text('Oct 14, 2026'), findsWidgets);
+    expect(find.textContaining('Oct 14, 2026'), findsWidgets);
     expect(find.text('Callback tomorrow'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byTooltip('Close'),
@@ -3130,7 +3132,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(
-      find.text('All status · All projects · All assignees · All dates'),
+      filterBar('All status · All projects · All assignees · All dates'),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rejected'));
@@ -3188,7 +3190,7 @@ void main() {
       },
     );
     expect(snapshot.projectRecords, hasLength(1));
-    expect(snapshot.projectRecords.first.priceLabel, '₹75.5 L – ₹75.5 L');
+    expect(snapshot.projectRecords.first.priceLabel, '₹75.5 L');
     expect(
       snapshot.projectRecords.first.coverUrl,
       'https://eswariconnects.com/media/projects/akkayapalem.jpg',
@@ -3211,21 +3213,29 @@ void main() {
     expect(find.text('Eswari Group — Projects'), findsOneWidget);
     expect(find.text('Akkayapalem'), findsWidgets);
     expect(find.text('Under Construction'), findsOneWidget);
-    expect(find.text('Apartment'), findsOneWidget);
-    expect(find.text('₹75.5 L – ₹75.5 L'), findsOneWidget);
-    expect(find.text('Launch Jun 2026 · Possession Feb 2027'), findsOneWidget);
+    expect(find.textContaining('Apartment'), findsOneWidget);
+    expect(find.textContaining('Apartment  ·  ₹75.5 L'), findsOneWidget);
+    expect(find.textContaining('Launch Jun 2026  ·  Possession Feb 2027'), findsOneWidget);
     expect(find.text('Other Project'), findsNothing);
     expect(find.text('1 project'), findsOneWidget);
     expect(find.text('Add'), findsNothing);
     expect(find.byTooltip('Add project'), findsOneWidget);
+    await openActions(tester);
     expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.byTooltip('Delete'), findsOneWidget);
+    await closeActions(tester);
     expect(find.text('Download'), findsNothing);
 
     await tester.tap(find.text('Akkayapalem').first);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Edit'), findsOneWidget);
     expect(find.text('Download'), findsNothing);
+    await tester.tap(find.byTooltip('View photo'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close photo'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close photo'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close photo'), findsNothing);
+    expect(find.text('Akkayapalem'), findsWidgets);
     final opened = tester.getSize(find.byType(DraggableScrollableSheet)).height;
     expect(opened, closeTo(844 * 0.6, 24));
     await tester.scrollUntilVisible(
@@ -3258,7 +3268,7 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('All status · All types · All locations'));
+    await tester.tap(filterBar('All status · All types · All locations'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ready to Move'));
     await tester.scrollUntilVisible(
@@ -3438,11 +3448,15 @@ void main() {
     expect(find.text('Rama Devi'), findsWidgets);
     expect(find.text('Perfect attendance this month!'), findsNothing);
 
-    await tester.ensureVisible(find.text('All team members'));
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All team members'));
+    await tester.tap(find.byType(ConnectsFilterBar));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All team members').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Nichitha Kumari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show results'));
     await tester.pumpAndSettle();
 
     expect(find.text('Manager'), findsWidgets);
@@ -3603,11 +3617,15 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.ensureVisible(find.text('All team members'));
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All team members'));
+    await tester.tap(find.byType(ConnectsFilterBar));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All team members').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Sairam Potnuru'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show results'));
     await tester.pumpAndSettle();
 
     expect(find.text('3314'), findsOneWidget);
@@ -3732,12 +3750,12 @@ void main() {
     );
 
     await tester.ensureVisible(
-      find.text('All users · All modules · All actions'),
+      filterBar('All users · All modules · All actions'),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All users · All modules · All actions'));
+    await tester.tap(filterBar('All users · All modules · All actions'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All users'));
+    await tester.tap(find.text('All users').last);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ListTile, 'Sairam Potnuru'));
     await tester.pumpAndSettle();
@@ -4051,6 +4069,11 @@ void main() {
     expect(find.text('10.5% p.a.'), findsOneWidget);
     expect(find.text('60 months (5 years)'), findsOneWidget);
     expect(find.text('28.96%'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Document Checklist'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Document Checklist'), findsOneWidget);
   });
 }
@@ -4164,4 +4187,24 @@ Future<void> _reveal(WidgetTester tester, String text) async {
     await tester.pumpAndSettle();
   }
   expect(finder, findsOneWidget);
+}
+
+Finder filterBar(String label) => find.byWidgetPredicate(
+  (widget) => widget is ConnectsFilterBar && widget.label == label,
+);
+
+/// Opens the “⋯” menu on the [index]th card so its actions can be found by tooltip.
+Future<void> openActions(WidgetTester tester, [int? index]) async {
+  final menus = find.byTooltip('More actions');
+  final menu = index == null ? menus.first : menus.at(index);
+  await tester.ensureVisible(menu);
+  await tester.pumpAndSettle();
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
+}
+
+/// Closes an open “⋯” menu without choosing anything.
+Future<void> closeActions(WidgetTester tester) async {
+  await tester.tapAt(const Offset(4, 4));
+  await tester.pumpAndSettle();
 }

@@ -189,7 +189,7 @@ class _BulkImportSheetState extends State<_BulkImportSheet> {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: _busy ? null : () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
+                      icon: const ConnectsIcon(Icons.close),
                     ),
                   ],
                 ),

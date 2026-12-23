@@ -117,76 +117,76 @@ class _CompanyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    return ConnectsRecord(
+      title: company.name,
+      leading: _Logo(url: company.logoUrl, name: company.name),
       actions: actions,
-      child: Row(
-        children: [
-          _Logo(url: company.logoUrl),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  company.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (company.code.isNotEmpty)
-                  Text(
-                    company.code,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: colors.textMuted),
-                  ),
-              ],
+      tags: [
+        ConnectsStatusChip(
+          label: company.active ? 'Active' : 'Inactive',
+          color: company.active ? colors.success : colors.textMuted,
+        ),
+      ],
+      subtitle: company.code.isEmpty
+          ? null
+          : Text(
+              company.code,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-          ),
-          const SizedBox(width: 8),
-          ConnectsStatusChip(
-            label: company.active ? 'Active' : 'Inactive',
-            color: company.active ? colors.success : colors.textMuted,
-          ),
-        ],
-      ),
     );
   }
 }
 
 class _Logo extends StatelessWidget {
-  const _Logo({required this.url});
+  const _Logo({required this.url, required this.name});
 
   final String url;
+  final String name;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final initials = Container(
+      alignment: Alignment.center,
+      color: colors.primary.withValues(alpha: 0.12),
+      child: Text(
+        _initials(name),
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: colors.primary,
+        ),
+      ),
+    );
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(10),
       child: ColoredBox(
         color: colors.raised,
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: 38,
+          height: 38,
           child: url.isEmpty
-              ? Icon(Icons.apartment_outlined, size: 18, color: colors.textMuted)
+              ? initials
               : Image.network(
                   url,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stack) => Icon(
-                    Icons.apartment_outlined,
-                    size: 18,
-                    color: colors.textMuted,
-                  ),
+                  errorBuilder: (context, error, stack) => initials,
                 ),
         ),
       ),
     );
   }
+}
+
+String _initials(String name) {
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((part) => part.isNotEmpty)
+      .toList();
+  if (parts.isEmpty) return '?';
+  return parts.take(2).map((part) => part[0].toUpperCase()).join();
 }
 
 class _FilterSheet extends StatefulWidget {

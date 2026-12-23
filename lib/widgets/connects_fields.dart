@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/connects_colors.dart';
 import '../utils/format.dart';
+import 'connects_icon.dart';
 
 class ConnectsTextField extends StatelessWidget {
   const ConnectsTextField({
@@ -134,7 +135,7 @@ class ConnectsTextField extends StatelessWidget {
   }
 }
 
-class ConnectsSearchField extends StatelessWidget {
+class ConnectsSearchField extends StatefulWidget {
   const ConnectsSearchField({
     super.key,
     required this.hint,
@@ -147,17 +148,55 @@ class ConnectsSearchField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
 
   @override
+  State<ConnectsSearchField> createState() => _ConnectsSearchFieldState();
+}
+
+class _ConnectsSearchFieldState extends State<ConnectsSearchField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_refresh);
+    widget.controller.addListener(_refresh);
+  }
+
+  @override
+  void didUpdateWidget(ConnectsSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_refresh);
+      widget.controller.addListener(_refresh);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focus.removeListener(_refresh);
+    widget.controller.removeListener(_refresh);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  bool get _searching => _focus.hasFocus || widget.controller.text.isNotEmpty;
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.raised,
-        borderRadius: BorderRadius.circular(12),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: colors.border),
       ),
       child: TextField(
-        controller: controller,
-        onChanged: onChanged,
+        controller: widget.controller,
+        focusNode: _focus,
+        onChanged: widget.onChanged,
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -166,20 +205,42 @@ class ConnectsSearchField extends StatelessWidget {
         cursorColor: colors.primary,
         decoration: InputDecoration(
           isDense: true,
-          hintText: hint,
-          hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+          hintText: widget.hint,
+          hintStyle: TextStyle(fontSize: 14, color: colors.textMuted),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          prefixIcon: Icon(Icons.search, size: 18, color: colors.textMuted),
-          suffixIcon: controller.text.isEmpty
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 48,
+            minHeight: 48,
+          ),
+          prefixIcon: GestureDetector(
+            onTap: () {
+              if (_searching && widget.controller.text.isEmpty) {
+                _focus.unfocus();
+              } else {
+                _focus.requestFocus();
+              }
+            },
+            child: ConnectsIcon(
+              Icons.search,
+              size: 22,
+              color: _searching ? colors.primary : colors.textMuted,
+              active: _searching,
+            ),
+          ),
+          suffixIcon: widget.controller.text.isEmpty
               ? null
               : IconButton(
                   tooltip: 'Clear',
                   onPressed: () {
-                    controller.clear();
-                    onChanged?.call('');
+                    widget.controller.clear();
+                    widget.onChanged?.call('');
                   },
-                  icon: Icon(Icons.close, size: 16, color: colors.textMuted),
+                  icon: ConnectsIcon(
+                    Icons.close,
+                    size: 16,
+                    color: colors.textMuted,
+                  ),
                 ),
         ),
       ),
@@ -256,7 +317,7 @@ class ConnectsSelectField extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(
+                    ConnectsIcon(
                       Icons.keyboard_arrow_down,
                       size: 18,
                       color: colors.textSecondary,
@@ -364,7 +425,7 @@ class ConnectsDateField extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(
+                    ConnectsIcon(
                       Icons.calendar_today_outlined,
                       size: 16,
                       color: colors.textSecondary,
@@ -490,7 +551,7 @@ Future<String?> showOptionPicker(
                 ListTile(
                   title: Text(option),
                   trailing: option == selected
-                      ? Icon(Icons.check, color: colors.primary)
+                      ? ConnectsIcon(Icons.check, color: colors.primary)
                       : null,
                   onTap: () => Navigator.pop(context, option),
                 ),

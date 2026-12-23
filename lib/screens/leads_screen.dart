@@ -4,6 +4,7 @@ import '../models/models.dart';
 import '../state/app_model.dart';
 import '../theme/connects_theme.dart';
 import '../utils/format.dart';
+import '../widgets/connects_phone.dart';
 import 'lead_detail_screen.dart';
 
 class LeadsScreen extends StatefulWidget {
@@ -211,50 +212,53 @@ class _LeadCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    final contact = _shown(lead.contact);
+    final phone = _shown(lead.phone);
+    return ConnectsRecord(
+      title: lead.company,
+      avatar: lead.company,
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  lead.company,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ConnectsStatusChip(
-                label: lead.stage,
-                color: _stageColor(lead.stage, colors),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${lead.contact} · ${lead.services.join(' · ')}',
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
-          if (lead.nextFollowUp != null) ...[
-            const SizedBox(height: 6),
-            Row(
+      tags: [
+        ConnectsStatusChip(
+          label: lead.stage,
+          color: _stageColor(lead.stage, colors),
+        ),
+      ],
+      subtitle: contact == null && phone == null
+          ? null
+          : ConnectsInline(
               children: [
-                Icon(Icons.event_outlined, size: 14, color: colors.textMuted),
+                if (contact != null && phone != null)
+                  Flexible(
+                    child: Text(
+                      contact,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                else if (contact != null)
+                  Text(contact, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (phone != null)
+                  ConnectsPhone(phone, style: const TextStyle(fontSize: 13)),
+              ],
+            ),
+      details: [lead.services.join(', '), _shown(lead.budget)],
+      footer: lead.nextFollowUp == null
+          ? null
+          : Row(
+              children: [
+                ConnectsIcon(Icons.event_outlined, size: 14, color: colors.textMuted),
                 const SizedBox(width: 4),
-                Text(
-                  followUpLabel(lead.nextFollowUp!),
-                  style: TextStyle(fontSize: 11, color: colors.textMuted),
+                Flexible(
+                  child: Text(
+                    followUpLabel(lead.nextFollowUp!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: colors.textMuted),
+                  ),
                 ),
               ],
             ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -608,7 +612,7 @@ class _ToggleIcon extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 40,
-            child: Icon(
+            child: ConnectsIcon(
               icon,
               size: 18,
               color: selected ? Colors.white : colors.textPrimary,
@@ -650,7 +654,7 @@ class _SquareIcon extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Icon(
+            child: ConnectsIcon(
               icon,
               size: 18,
               color: active ? colors.primary : colors.textPrimary,
@@ -660,6 +664,14 @@ class _SquareIcon extends StatelessWidget {
       ),
     );
   }
+}
+
+String? _shown(String value) {
+  final text = value.trim();
+  if (text == 'Not provided' || RegExp(r'^[₹0\s\-–—]*$').hasMatch(text)) {
+    return null;
+  }
+  return text;
 }
 
 Color _stageColor(String stage, ConnectsColors colors) {

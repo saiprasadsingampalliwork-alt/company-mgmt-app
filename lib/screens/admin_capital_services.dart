@@ -278,78 +278,33 @@ class _ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ConnectsCard(
+    final name = service.name.isEmpty ? 'Unnamed service' : service.name;
+    return ConnectsRecord(
+      title: name,
+      avatar: name,
       onTap: onTap,
       actions: actions,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      tags: [
+        _Pill(
+          label: service.statusLabel,
+          tone: _statusTone(service.status, colors),
+        ),
+      ],
+      subtitle: ConnectsInline(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  service.name.isEmpty ? 'Unnamed service' : service.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(
-                label: service.statusLabel,
-                tone: _statusTone(service.status, colors),
-              ),
-            ],
-          ),
-          if (service.businessName.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            Text(
-              service.businessName,
+          Flexible(
+            child: Text(
+              service.typeLabel.isEmpty ? 'Service' : service.typeLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 13, color: colors.textSecondary),
             ),
-          ],
-          if (service.phone.isNotEmpty) ...[
-            const SizedBox(height: 2),
-            ConnectsPhone(
-              service.phone,
-              style: const TextStyle(fontSize: 13),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  service.typeLabel.isEmpty ? 'Service' : service.typeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: colors.textSecondary),
-                ),
-              ),
-              const SizedBox(width: 8),
-              _Pill(
-                label: service.category,
-                tone: _categoryTone(service.category, colors),
-              ),
-            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            service.assignee.trim().isEmpty
-                ? 'Unassigned'
-                : 'Assigned: ${service.assignee}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.textSecondary),
-          ),
+          if (service.phone.isNotEmpty)
+            ConnectsPhone(service.phone, style: const TextStyle(fontSize: 13)),
         ],
       ),
+      details: [service.businessName, service.category],
+      footer: ConnectsAssignee(service.assignee),
     );
   }
 }
@@ -421,7 +376,7 @@ class _ServiceDetail extends StatelessWidget {
                 tooltip: 'Close',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, size: 20),
+                icon: const ConnectsIcon(Icons.close, size: 20),
               ),
             ],
           ),
@@ -716,22 +671,7 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: tone.withValues(alpha: 0.45)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: tone,
-        ),
-      ),
-    );
+    return ConnectsStatusChip(label: label, color: tone);
   }
 }
 
